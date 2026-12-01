@@ -99,6 +99,11 @@ public static class PluginReset
                 else if (isDir) Directory.Delete(src, true);
                 else File.Delete(src);
                 moved++;
+                // 1つ前の内容・自動バックアップから戻らないようにする
+                if (!isDir && File.Exists(src + ".bak")) File.Delete(src + ".bak");
+                if (!r.KeepBackup && !isDir && Directory.Exists(SafeStore.AutoRoot(DataDir)))
+                    foreach (var d in Directory.GetDirectories(SafeStore.AutoRoot(DataDir)))
+                        if (File.Exists(Path.Combine(d, name))) File.Delete(Path.Combine(d, name));
             }
             catch (Exception ex) { failed.Add($"{name}({ex.Message})"); }
         }

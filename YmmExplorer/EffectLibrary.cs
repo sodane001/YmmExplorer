@@ -96,12 +96,7 @@ public sealed class EffectStore
         Kind = kind;
         filePath = System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YmmExplorer", fileName);
-        try
-        {
-            if (File.Exists(filePath))
-                data = JsonSerializer.Deserialize<EffectFile>(File.ReadAllText(filePath)) ?? new();
-        }
-        catch { data = new(); }
+        data = SafeStore.Load(filePath, () => new EffectFile());
     }
 
     List<EffectEntry> Slot(int slot)
@@ -191,15 +186,7 @@ public sealed class EffectStore
 
     public void Save()
     {
-        try
-        {
-            lock (gate)
-            {
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(filePath)!);
-                File.WriteAllText(filePath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
-            }
-        }
-        catch { }
+        lock (gate) SafeStore.Save(filePath, data);
     }
 }
 

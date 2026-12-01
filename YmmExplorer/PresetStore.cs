@@ -48,18 +48,19 @@ public sealed class PresetStore
 
     PresetStore()
     {
-        try
-        {
-            if (File.Exists(FilePath))
-                data = JsonSerializer.Deserialize<PresetFile>(File.ReadAllText(FilePath)) ?? new();
-        }
-        catch { data = new(); }
+        data = SafeStore.Load(FilePath, () => new PresetFile());
     }
 
     List<PresetEntry> Slot(int slot)
     {
         if (!data.Slots.TryGetValue(slot, out var l)) data.Slots[slot] = l = new();
         return l;
+    }
+
+    /// <summary>中身が入っているタブの、いちばん大きい番号(無ければ 0)</summary>
+    public int MaxUsedSlot()
+    {
+        lock (gate) return data.Slots.Where(x => x.Value is { Count: > 0 }).Select(x => x.Key).DefaultIfEmpty(0).Max();
     }
 
     public IReadOnlyList<PresetEntry> All(int slot)
@@ -114,15 +115,7 @@ public sealed class PresetStore
 
     public void Save()
     {
-        try
-        {
-            lock (gate)
-            {
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
-            }
-        }
-        catch { }
+        lock (gate) SafeStore.Save(FilePath, data);
     }
 }
 

@@ -762,6 +762,7 @@ public class ExplorerViewModel : NotifyBase, IDisposable
             if (WindowTabs.VisibleTabs(TabGroups.Explorer).Any(t => t.Slot == saved.ExplorerSlot)) activeExplorerSlot = saved.ExplorerSlot;
             foreach (var kv in saved.ExplorerStates) explorerStates[kv.Key] = kv.Value;
         }
+        if (SafeStore.LastWarning != "") StatusText = SafeStore.LastWarning;
         ReloadTemplates();
         ReloadPresets();
         ReloadShapes();

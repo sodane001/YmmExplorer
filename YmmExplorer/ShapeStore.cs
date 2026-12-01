@@ -59,12 +59,7 @@ public sealed class ShapeStore
 
     ShapeStore()
     {
-        try
-        {
-            if (File.Exists(FilePath))
-                data = JsonSerializer.Deserialize<ShapeFile>(File.ReadAllText(FilePath)) ?? new();
-        }
-        catch { data = new(); }
+        data = SafeStore.Load(FilePath, () => new ShapeFile());
         // 1つの図形にまとめた「PV背景」の個別図形は、手を加えていなければ一覧から外す
         foreach (var l in data.Slots.Values)
             l.RemoveAll(e => !e.IsCustom && IsMergedPvShape(e.Key) && (e.Thumbnail == null || e.AutoThumbnail) && string.IsNullOrEmpty(e.Memo));
@@ -255,15 +250,7 @@ public sealed class ShapeStore
 
     public void Save()
     {
-        try
-        {
-            lock (gate)
-            {
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
-            }
-        }
-        catch { }
+        lock (gate) SafeStore.Save(FilePath, data);
     }
 }
 

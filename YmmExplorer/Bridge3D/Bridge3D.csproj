@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>YmmExplorer.Bridge3D</AssemblyName>
     <RootNamespace>YmmExplorer.Bridge3D</RootNamespace>
-    <YMM4DirPath Condition="'$(YMM4DirPath)' == ''">I:\YMM4\YukkuriMovieMaker_v4</YMM4DirPath>
+    <YMM4DirPath Condition="'$(YMM4DirPath)' == ''">D:\ymm4\YukkuriMovieMaker_v4</YMM4DirPath>
     <YMM43DPath Condition="'$(YMM43DPath)' == ''">$(YMM4DirPath)\user\plugin\YMM4_3D\YMM43D.dll</YMM43DPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>

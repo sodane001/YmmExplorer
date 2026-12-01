@@ -41,29 +41,19 @@ public sealed class TagStore
 
     void Load()
     {
-        try
-        {
-            if (!File.Exists(file)) return;
-            var d = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(file));
-            if (d != null) map = new(d, StringComparer.OrdinalIgnoreCase);
-        }
-        catch { /* 壊れていたら空から開始 */ }
+        map = new(SafeStore.Load(file, () => new Dictionary<string, List<string>>(), Opt), StringComparer.OrdinalIgnoreCase);
     }
 
     void Save()
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            var opt = new JsonSerializerOptions
-            {
-                WriteIndented = true,
-                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            };
-            File.WriteAllText(file, JsonSerializer.Serialize(map, opt));
-        }
-        catch { }
+        SafeStore.Save(file, map, Opt);
     }
+
+    static JsonSerializerOptions Opt => new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
 
     static TagInfo Info(string name, int count = 0) => new()
     {

@@ -42,29 +42,26 @@ public sealed class TemplateStore
 
     TemplateStore()
     {
-        try
+        data = SafeStore.Load(FilePath, () => new TemplateFile(), null, text =>
         {
-            if (!File.Exists(FilePath)) return;
-            var text = File.ReadAllText(FilePath);
             using var doc = JsonDocument.Parse(text);
+            // 旧形式(タブ1つだけだった頃)はテンプレート1へ引き継ぐ
             if (doc.RootElement.ValueKind == JsonValueKind.Array)
-            {
-                // 旧形式(タブ1つだけだった頃)はテンプレート1へ引き継ぐ
-                var old = JsonSerializer.Deserialize<List<TemplateEntry>>(text) ?? new();
-                data.Slots[1] = old;
-            }
-            else
-            {
-                data = JsonSerializer.Deserialize<TemplateFile>(text) ?? new();
-            }
-        }
-        catch { data = new(); }
+                return new TemplateFile { Slots = { [1] = JsonSerializer.Deserialize<List<TemplateEntry>>(text) ?? new() } };
+            return JsonSerializer.Deserialize<TemplateFile>(text);
+        });
     }
 
     List<TemplateEntry> Slot(int slot)
     {
         if (!data.Slots.TryGetValue(slot, out var l)) data.Slots[slot] = l = new();
         return l;
+    }
+
+    /// <summary>中身が入っているタブの、いちばん大きい番号(無ければ 0)</summary>
+    public int MaxUsedSlot()
+    {
+        lock (gate) return data.Slots.Where(x => x.Value is { Count: > 0 }).Select(x => x.Key).DefaultIfEmpty(0).Max();
     }
 
     public IReadOnlyList<TemplateEntry> All(int slot)
@@ -124,15 +121,7 @@ public sealed class TemplateStore
 
     public void Save()
     {
-        try
-        {
-            lock (gate)
-            {
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(FilePath)!);
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
-            }
-        }
-        catch { }
+        lock (gate) SafeStore.Save(FilePath, data);
     }
 }
 

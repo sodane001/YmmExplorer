@@ -40,6 +40,9 @@ public sealed class ExplorerSettings
 
     public List<string>? PresetTabNames { get; set; }
 
+    /// <summary>ユーザーが決めたタブの数(種類の名前 → 数)。ここに無い種類は、中身のあるタブが隠れないように自動で数をそろえる</summary>
+    public Dictionary<string, int>? TabCountSet { get; set; }
+
     // タブごとの詳細設定(名前・表示/非表示・開始フォルダー)。旧バージョンの *TabNames は読み込み時に引き継ぐ
     public List<TabConfig>? ExplorerTabConfigs { get; set; }
     public List<TabConfig>? TemplateTabConfigs { get; set; }
@@ -251,23 +254,12 @@ public sealed class ExplorerSettings
 
     static ExplorerSettings Load()
     {
-        try
-        {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<ExplorerSettings>(File.ReadAllText(FilePath)) ?? new();
-        }
-        catch { /* 壊れていたら初期設定 */ }
-        return new();
+        return SafeStore.Load(FilePath, () => new ExplorerSettings());
     }
 
     public void Save()
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch { }
+        SafeStore.Save(FilePath, this);
     }
 }
 

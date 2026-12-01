@@ -54,12 +54,7 @@ public sealed class ShortcutStore
 
     ShortcutStore()
     {
-        try
-        {
-            if (File.Exists(FilePath))
-                data = JsonSerializer.Deserialize<ShortcutFile>(File.ReadAllText(FilePath)) ?? new();
-        }
-        catch { data = new(); }
+        data = SafeStore.Load(FilePath, () => new ShortcutFile());
     }
 
     public static string KindLabel(string kind) => kind switch
@@ -177,13 +172,7 @@ public sealed class ShortcutStore
 
     public void Save()
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            lock (gate)
-                File.WriteAllText(FilePath, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch { }
+        lock (gate) SafeStore.Save(FilePath, data);
     }
 }
 

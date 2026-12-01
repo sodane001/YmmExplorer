@@ -138,6 +138,16 @@ public sealed class TabGroup : NotifyBase
         this.getOldNames = getOldNames;
 
         count = Math.Clamp(getCount(settings), 1, MaxTabs);
+        // 中身のあるタブが、タブの数の外にある時は、数を増やして見えるようにする(ユーザーが自分で減らした時は、そのまま)
+        int used = kind switch
+        {
+            TabKind.Preset => PresetStore.Instance.MaxUsedSlot(),
+            TabKind.Template => TemplateStore.Instance.MaxUsedSlot(),
+            _ => 0,
+        };
+        bool raised = used > count && count < MaxTabs
+            && !(settings.TabCountSet?.TryGetValue(kind.ToString(), out var decided) == true && decided == count);
+        if (raised) count = Math.Min(used, MaxTabs);
         var configs = getConfigs(settings);
         var oldNames = getOldNames(settings);
         // 保存された設定が上限を超えていても(古い版で大きな数にした場合など)、上限までで読み込む
@@ -150,6 +160,12 @@ public sealed class TabGroup : NotifyBase
             AddEntry(cfg);
         }
         Rebuild(false);
+        if (raised)
+        {
+            setCount(settings, count);
+            (settings.TabCountSet ??= new())[kind.ToString()] = count;
+            Save();
+        }
 
         // 上限を超えていた設定は、ここで正しい値に書き直す(次回以降、ツールが開けなくなるのを防ぐ)
         if (getCount(settings) > MaxTabs || (configs?.Count ?? 0) > MaxTabs)
@@ -181,6 +197,7 @@ public sealed class TabGroup : NotifyBase
             if (value > count) WindowTabs.OnTabsAdded(Kind, count + 1, value);
             count = value;
             setCount(settings, value);
+            (settings.TabCountSet ??= new())[Kind.ToString()] = value;
             Save();
             Rebuild(true);
             Raise(nameof(Count));
