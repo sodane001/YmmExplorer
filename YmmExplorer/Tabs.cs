@@ -4,7 +4,7 @@ using System.Windows;
 namespace YmmExplorer;
 
 /// <summary>タブの種類</summary>
-public enum TabKind { Explorer, Template, Preset, Shape, VideoEffect, AudioEffect, Text, YmmSettings, Material, Item, Shortcut, AiEdit, EffectShape }
+public enum TabKind { Explorer, Template, Preset, Shape, VideoEffect, AudioEffect, Text, YmmSettings, Material, Item, Shortcut, AiEdit, EffectShape, Progress }
 
 /// <summary>タブ1つ分(番号・名前・表示するか・開始フォルダー)。全ウィンドウで共有されます</summary>
 public sealed class TabEntry : NotifyBase
@@ -308,8 +308,15 @@ public static class TabGroups
         s => s.AiEditTabConfigs, (s, v) => s.AiEditTabConfigs = v,
         s => s.AiEditTabNames);
 
+    /// <summary>編集進度(中身は全ウィンドウ共通なので、タブの数は1つだけ)</summary>
+    public static TabGroup Progress { get; } = new(TabKind.Progress, "編集進度",
+        s => 1, (s, v) => { },
+        s => s.ProgressTabConfigs, (s, v) => s.ProgressTabConfigs = v,
+        s => null, plainFirstName: true);
+
     public static TabGroup Of(TabKind kind) => kind switch
     {
+        TabKind.Progress => Progress,
         TabKind.AiEdit => AiEdit,
         TabKind.Shortcut => Shortcut,
         TabKind.Item => Item,
@@ -325,7 +332,7 @@ public static class TabGroups
         _ => Preset,
     };
 
-    public static TabGroup[] All => new[] { Explorer, Template, Preset, EffectShape, VideoEffect, Text, YmmSettings, Material, Item, Shortcut, AiEdit };
+    public static TabGroup[] All => new[] { Explorer, Template, Preset, EffectShape, VideoEffect, Text, YmmSettings, Material, Item, Shortcut, AiEdit, Progress };
 
     /// <summary>いまタブバーに表示されているタブの合計</summary>
     public static int TotalVisible() => All.Sum(g => g.VisibleTabs.Count);

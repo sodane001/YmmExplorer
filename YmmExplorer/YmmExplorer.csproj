@@ -1,13 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- YMM4本体のフォルダ。環境に合わせて変更するか、環境変数 YMM4DirPath を設定してください -->
+    <!-- 入れる先の YMM4本体のフォルダ。環境に合わせて変更するか、環境変数 YMM4DirPath を設定してください -->
     <YMM4DirPath Condition="'$(YMM4DirPath)' == ''">D:\ymm4\YukkuriMovieMaker_v4</YMM4DirPath>
+    <!-- ビルドで参照する YMM4(.NET 10 版。4.57 以前)。ここに無い時は、入れる先の YMM4 を参照する -->
+    <YMM4RefPath Condition="'$(YMM4RefPath)' == '' And Exists('$(MSBuildThisFileDirectory)..\..\..\ビルド用YMM4_4.57.0.1')">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\..\ビルド用YMM4_4.57.0.1'))</YMM4RefPath>
+    <YMM4RefPath Condition="'$(YMM4RefPath)' == ''">$(YMM4DirPath)</YMM4RefPath>
 
-    <!-- YMM4本体が.NET 10のため net10.0 を指定(.NET 10 SDKが必要) -->
+    <!-- 4.57(.NET 10)と 4.58 以降(.NET 11)の両方で動くように net10.0 を指定(.NET 10 SDKが必要。net11.0 にすると 4.57 以前で読み込めない) -->
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <!-- プラグインの版(DLL のバージョンに入る) -->
-    <Version>1.2.2</Version>
+    <Version>1.2.12</Version>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -19,7 +22,7 @@
 
   <ItemGroup>
     <Reference Include="YukkuriMovieMaker.Plugin">
-      <HintPath>$(YMM4DirPath)\YukkuriMovieMaker.Plugin.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\YukkuriMovieMaker.Plugin.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -28,43 +31,43 @@
        図形の並び順はこの順番（番号順）で決まるので、自動の読み込みから外して順番どおりに並べています -->
   <ItemGroup>
     <Reference Include="YukkuriMovieMaker.Controls">
-      <HintPath>$(YMM4DirPath)\YukkuriMovieMaker.Controls.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\YukkuriMovieMaker.Controls.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="YukkuriMovieMaker.Commons" Condition="Exists('$(YMM4DirPath)\YukkuriMovieMaker.Commons.dll')">
-      <HintPath>$(YMM4DirPath)\YukkuriMovieMaker.Commons.dll</HintPath>
+    <Reference Include="YukkuriMovieMaker.Commons" Condition="Exists('$(YMM4RefPath)\YukkuriMovieMaker.Commons.dll')">
+      <HintPath>$(YMM4RefPath)\YukkuriMovieMaker.Commons.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="SharpGen.Runtime">
-      <HintPath>$(YMM4DirPath)\SharpGen.Runtime.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\SharpGen.Runtime.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="SharpGen.Runtime.COM">
-      <HintPath>$(YMM4DirPath)\SharpGen.Runtime.COM.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\SharpGen.Runtime.COM.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Vortice.Direct2D1">
-      <HintPath>$(YMM4DirPath)\Vortice.Direct2D1.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\Vortice.Direct2D1.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Vortice.DXGI">
-      <HintPath>$(YMM4DirPath)\Vortice.DXGI.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\Vortice.DXGI.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Vortice.Direct3D11">
-      <HintPath>$(YMM4DirPath)\Vortice.Direct3D11.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\Vortice.Direct3D11.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Vortice.D3DCompiler">
-      <HintPath>$(YMM4DirPath)\Vortice.D3DCompiler.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\Vortice.D3DCompiler.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Vortice.DirectX">
-      <HintPath>$(YMM4DirPath)\Vortice.DirectX.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\Vortice.DirectX.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Vortice.Mathematics">
-      <HintPath>$(YMM4DirPath)\Vortice.Mathematics.dll</HintPath>
+      <HintPath>$(YMM4RefPath)\Vortice.Mathematics.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -375,6 +378,9 @@
     <Compile Include="EffectShapes\Shapes\226a_QKit14.cs" />
     <Compile Include="EffectShapes\Shapes\226_QFamilies10.cs" />
     <Compile Include="EffectShapes\Models\Models_L1h.cs" />
+    <Compile Include="EffectShapes\Shapes\227a_QKit15.cs" />
+    <Compile Include="EffectShapes\Shapes\227_QFamilies11.cs" />
+    <Compile Include="EffectShapes\Models\Models_L1i.cs" />
     <Compile Include="EffectShapes\Shapes\225a_QKit13.cs" />
     <Compile Include="EffectShapes\Shapes\225_QFamilies9.cs" />
     <Compile Include="EffectShapes\Models\Models_L1g.cs" />
@@ -389,6 +395,14 @@
   <ItemGroup>
     <None Update="Bundled\*.dll;Bundled\*.txt" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
   </ItemGroup>
+  <!-- .NET 11 版の YMM4(4.58〜)を参照すると、net10 のままではビルドできない(CS1705)ので、分かる言葉で知らせる -->
+  <Target Name="CheckYmmRef" BeforeTargets="ResolveAssemblyReferences" Condition="Exists('$(YMM4RefPath)\YukkuriMovieMaker.runtimeconfig.json')">
+    <PropertyGroup>
+      <_YmmRefConfig>$([System.IO.File]::ReadAllText('$(YMM4RefPath)\YukkuriMovieMaker.runtimeconfig.json'))</_YmmRefConfig>
+    </PropertyGroup>
+    <Error Condition="!$(_YmmRefConfig.Contains('net10.0'))" Text="参照している YMM4($(YMM4RefPath))は .NET 10 版ではありません。4.57 以前(.NET 10 版)の YMM4 のフォルダーを YMM4RefPath に指定してください(1つの DLL で 4.57 と 4.58 の両方に対応するため)" />
+  </Target>
+
   <Target Name="WarnOldBundled" AfterTargets="Build">
     <Warning Condition="Exists('$(YMM4DirPath)\user\plugin\SurroundPan\SurroundPan.dll')" Text="サラウンドパンは YmmExplorer に同梱されました。YMM4 を閉じて、前に単体で入れた $(YMM4DirPath)\user\plugin\SurroundPan フォルダーを削除してください(残っているとエフェクトが2つずつ出ます)" />
     <Warning Condition="Exists('$(YMM4DirPath)\user\plugin\midi、五線譜プラグイン\MidiRollPlugin.dll')" Text="MIDI(ピアノロール・五線譜)は YmmExplorer に同梱されました。YMM4 を閉じて、前に入れた $(YMM4DirPath)\user\plugin\midi、五線譜プラグイン フォルダーを削除してください" />
@@ -407,7 +421,7 @@
     <YMM43DPath Condition="'$(YMM43DPath)' == ''">$(YMM4DirPath)\user\plugin\YMM4_3D\YMM43D.dll</YMM43DPath>
   </PropertyGroup>
   <Target Name="BuildBridge3D" AfterTargets="Build" BeforeTargets="CopyToYmm" Condition="Exists('$(YMM43DPath)')">
-    <MSBuild Projects="Bridge3D\Bridge3D.csproj" Properties="Configuration=$(Configuration);YMM4DirPath=$(YMM4DirPath);YMM43DPath=$(YMM43DPath)" Targets="Restore;Build" />
+    <MSBuild Projects="Bridge3D\Bridge3D.csproj" Properties="Configuration=$(Configuration);YMM4DirPath=$(YMM4DirPath);YMM4RefPath=$(YMM4RefPath);YMM43DPath=$(YMM43DPath)" Targets="Restore;Build" />
     <Copy SourceFiles="Bridge3D\bin\$(Configuration)\net10.0-windows10.0.19041.0\YmmExplorer.Bridge3D.dll" DestinationFiles="$(OutDir)YmmExplorer.Bridge3D.bin" />
   </Target>
   <Target Name="CopyToYmm" AfterTargets="Build" Condition="Exists('$(YMM4DirPath)\user\plugin')">
@@ -426,8 +440,8 @@
   -->
   <Target Name="DetectYmmEditorAttributes" BeforeTargets="CoreCompile">
     <PropertyGroup>
-      <_YmmCtlText Condition="Exists('$(YMM4DirPath)\YukkuriMovieMaker.Controls.dll')">$([System.IO.File]::ReadAllText('$(YMM4DirPath)\YukkuriMovieMaker.Controls.dll'))</_YmmCtlText>
-      <_YmmPlgText Condition="Exists('$(YMM4DirPath)\YukkuriMovieMaker.Plugin.dll')">$([System.IO.File]::ReadAllText('$(YMM4DirPath)\YukkuriMovieMaker.Plugin.dll'))</_YmmPlgText>
+      <_YmmCtlText Condition="Exists('$(YMM4RefPath)\YukkuriMovieMaker.Controls.dll')">$([System.IO.File]::ReadAllText('$(YMM4RefPath)\YukkuriMovieMaker.Controls.dll'))</_YmmCtlText>
+      <_YmmPlgText Condition="Exists('$(YMM4RefPath)\YukkuriMovieMaker.Plugin.dll')">$([System.IO.File]::ReadAllText('$(YMM4RefPath)\YukkuriMovieMaker.Plugin.dll'))</_YmmPlgText>
       <DefineConstants Condition="'$(_YmmCtlText.Contains(`TextEditorAttribute`))' == 'True' Or '$(_YmmPlgText.Contains(`TextEditorAttribute`))' == 'True'">$(DefineConstants);YMM_HAS_TEXTEDITOR</DefineConstants>
       <DefineConstants Condition="'$(_YmmCtlText.Contains(`FontComboBoxAttribute`))' == 'True' Or '$(_YmmPlgText.Contains(`FontComboBoxAttribute`))' == 'True'">$(DefineConstants);YMM_HAS_FONTCOMBOBOX</DefineConstants>
       <_YmmCtlText></_YmmCtlText>

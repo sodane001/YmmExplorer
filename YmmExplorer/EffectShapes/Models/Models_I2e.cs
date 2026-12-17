@@ -144,10 +144,10 @@ internal static partial class Models3D
                 });
             });
             bool b = Frac(t * .8f) < .5f;
-            m.Box(0, -285, -20, 300, 30, 20, K, .4f);
+            m.Box(0, -285, -20, 300, 30, 20, m.A(K), .4f);
             foreach (int s in Sides)
             {
-                m.Ball(s * 110, -285, -10, 60, 60, 30, K);
+                m.Ball(s * 110, -285, -10, 60, 60, 30, m.A(K));
                 m.Disc(s * 110, -285, 18, 48, 48, 14, (s < 0) == b ? m.C(0xFF3030) : m.C(0x5A1A1A), .5f);
             }
         });
@@ -238,7 +238,7 @@ internal static partial class Models3D
         {
             for (int i = 0; i < 4; i++) m.Limb(-20, 20, 0, 280 + i * 10, -250 - i * 12, -30 - i * 20, 80 - i * 8, 18 + i * 6, m.C(D, .22f - i * .04f));
             m.Ball(-20, 20, 0, 84, C);
-            m.Ball(-40, 0, 50, 36, W);
+            m.Ball(-40, 0, 50, 36, m.A(W));
         });
         // 天体 流れ星: ななめに飛ぶ立体の星と、光の粒の尾
         Icon(d, typeof(S963Parameter), (m, t, C, D) =>
@@ -254,7 +254,7 @@ internal static partial class Models3D
             {
                 m.Limb(s * 90, 0, 0, s * 135, 0, 0, 8, 8, C);
                 m.Box(s * 235, 0, 0, 200, 120, 10, D, .05f);
-                for (int i = 0; i < 4; i++) m.Box(s * (155 + i * 53), 0, 6, 4, 120, 2, W, .5f);
+                for (int i = 0; i < 4; i++) m.Box(s * (155 + i * 53), 0, 6, 4, 120, 2, m.A(W), .5f);
             }
             m.Box(0, 0, 0, 175, 130, 150, C, .2f);
             m.Limb(0, -65, 0, 0, -125, 0, 4, 4, C);
@@ -277,7 +277,7 @@ internal static partial class Models3D
         Icon(d, typeof(S966Parameter), (m, t, C, D) => m.Pitch(0, 0, 0, -.55f, () => m.Yaw(0, 0, 0, .7854f, () =>
         {
             m.Box(0, 0, 0, 300, 300, 300, C, .14f);
-            DiePips(m, 0, 0, 0, 150, 3, 1, K, D);
+            DiePips(m, 0, 0, 0, 150, 3, 1, m.A(K), D);
         })));
         // ゲーム トランプ: 薄いカード、浮き出た赤いハート、すみの文字
         Icon(d, typeof(S967Parameter), (m, t, C, D) =>
@@ -297,7 +297,7 @@ internal static partial class Models3D
                 m.Torus(0, 0, s * 24, 178, 6, D);
                 m.Slab(s * 26, 8, D, StarPts(0, 0, 118, 5, .46f, 0f));
             }
-            m.Tube(ArcPts3(0, 0, 194, 3.6f, 4.7f, 26, 8), 5, W);
+            m.Tube(ArcPts3(0, 0, 194, 3.6f, 4.7f, 26, 8), 5, m.A(W));
         }));
         // ゲーム 宝箱: 木の箱、丸いふた、金の帯と錠前
         Icon(d, typeof(S969Parameter), (m, t, C, D) =>
@@ -312,8 +312,8 @@ internal static partial class Models3D
             m.Box(0, -25, 0, 548, 28, 308, D, .2f);
             foreach (int s in Sides) m.Box(s * 195, 120, 0, 50, 250, 306, D, .1f);
             m.Box(0, 20, 158, 92, 110, 20, D, .3f);
-            m.Ball(0, 10, 170, 18, 18, 4, K);
-            m.Box(0, 42, 170, 12, 30, 4, K, .5f);
+            m.Ball(0, 10, 170, 18, 18, 4, m.A(K));
+            m.Box(0, 42, 170, 12, 30, 4, m.A(K), .5f);
         });
         // ゲーム 剣: ななめの剣。刃は真ん中に稜線のある両刃、つば・にぎり・柄頭
         Icon(d, typeof(S970Parameter), (m, t, C, D) => m.Turn(0, 0, .7854f, () =>

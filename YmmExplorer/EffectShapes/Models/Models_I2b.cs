@@ -49,7 +49,7 @@ internal static partial class Models3D
             foreach (int x in new[] { -110, -40, 40, 110 }) m.Limb(x, 150, x % 80 == 0 ? 50 : -50, x, 260, x % 80 == 0 ? 50 : -50, 16, 14, D);
             m.Ball(-190, -40, 0, 88, 78, 70, D);
             foreach (int s in Sides) m.Ball(-260, -65, s * 70, 40, 20, 20, D);
-            foreach (int s in Sides) { m.Ball(-215, -55, s * 62, 13, 13, 8, m.C(0xFFFFFF)); m.Ball(-218, -55, s * 68, 6, K); }
+            foreach (int s in Sides) { m.Ball(-215, -55, s * 62, 13, 13, 8, m.C(0xFFFFFF)); m.Ball(-218, -55, s * 68, 6, m.A(K)); }
         });
         // にわとり: 白い体と頭、赤いとさかと肉垂、くちばし、尾羽、脚
         Icon(d, typeof(S853Parameter), (m, t, C, D) =>
@@ -91,7 +91,7 @@ internal static partial class Models3D
             m.Ball(0, 30, 0, 205, 265, 170, C);
             m.Ball(0, 120, Sculpt.FrontZ(0, 30, 0, 205, 265, 170, 0, 120) - 50, 125, 150, 55, D);
             for (int y = 0; y < 3; y++) for (int x = -1; x <= 1; x++) m.Tube(Sculpt.OnFront(0, 120, 115, 125, 150, 55, 1f, Sculpt.ArcPts(x * 62 + (y % 2) * 20, 70 + y * 62, 24, .4f, 2.7f, 6)), 2.5f, C);
-            foreach (int s in Sides) { float ez = Sculpt.FrontZ(0, 30, 0, 205, 265, 170, s * 82, -85); m.Ball(s * 82, -85, ez - 20, 76, 76, 36, m.C(0xFFFFFF)); m.Ball(s * 82, -85, ez + 12, 36, 36, 12, K); m.Ball(s * 70, -98, ez + 20, 11, 11, 4, m.C(0xFFFFFF)); }
+            foreach (int s in Sides) { float ez = Sculpt.FrontZ(0, 30, 0, 205, 265, 170, s * 82, -85); m.Ball(s * 82, -85, ez - 20, 76, 76, 36, m.C(0xFFFFFF)); m.Ball(s * 82, -85, ez + 12, 36, 36, 12, m.A(K)); m.Ball(s * 70, -98, ez + 20, 11, 11, 4, m.C(0xFFFFFF)); }
             m.Limb(0, -50, Sculpt.FrontZ(0, 30, 0, 205, 265, 170, 0, -40), 0, -5, Sculpt.FrontZ(0, 30, 0, 205, 265, 170, 0, -40) + 25, 22, 2, m.C(0xF2B134));
         });
         // すずめ: 丸い体と頭、白いほお、くちばし、つばさと尾、脚
@@ -100,11 +100,11 @@ internal static partial class Models3D
             m.Ball(30, 70, 0, 205, 140, 125, C);
             m.Ball(-130, -55, 0, 105, C);
             foreach (int s in Sides) m.Ball(-105, 5, s * 60, 90, 62, 45, D);
-            m.Limb(-228, -48, 0, -290, -48, 0, 18, 2, K);
+            m.Limb(-228, -48, 0, -290, -48, 0, 18, 2, m.A(K));
             SideEyes(m, -165, -75, 85, 14);
             foreach (int s in Sides) m.Slab(s * 110, 20, m.C(0x7A5235), 40, 10, 295, -40, 190, 105);
             m.Slab(0, 30, m.C(0x7A5235), 205, 85, 340, 5, 330, 70);
-            Legs(m, K, 4, 40, -10, 205, -15, 285); Legs(m, K, 4, 40, 70, 205, 75, 285);
+            Legs(m, m.A(K), 4, 40, -10, 205, -15, 285); Legs(m, m.A(K), 4, 40, 70, 205, 75, 285);
         });
         // カメ: もり上がった甲羅と模様、頭、4本の脚、しっぽ
         Icon(d, typeof(S858Parameter), (m, t, C, D) =>
@@ -121,9 +121,9 @@ internal static partial class Models3D
         Icon(d, typeof(S859Parameter), (m, t, C, D) =>
         {
             m.Ball(0, 50, 0, 250, 175, 170, C);
-            foreach (int s in Sides) { m.Ball(s * 115, -120, 20, 72, C); m.Ball(s * 115, -120, 70, 46, 46, 36, m.C(0xFFFFFF)); m.Ball(s * 115, -118, 102, 24, 24, 10, K); }
+            foreach (int s in Sides) { m.Ball(s * 115, -120, 20, 72, C); m.Ball(s * 115, -120, 70, 46, 46, 36, m.C(0xFFFFFF)); m.Ball(s * 115, -118, 102, 24, 24, 10, m.A(K)); }
             m.Ball(0, 120, Sculpt.FrontZ(0, 50, 0, 250, 175, 170, 0, 120) - 40, 165, 95, 50, D);
-            m.Tube(Sculpt.OnFront(0, 50, 0, 250, 175, 170, 1f, Sculpt.ArcPts(0, 20, 155, .35f, 2.8f, 14)), 3.5f, K);
+            m.Tube(Sculpt.OnFront(0, 50, 0, 250, 175, 170, 1f, Sculpt.ArcPts(0, 20, 155, .35f, 2.8f, 14)), 3.5f, m.A(K));
             foreach (int s in Sides) m.Ball(s * 145, 45, Sculpt.FrontZ(0, 50, 0, 250, 175, 170, s * 145, 45) - 2, 28, 16, 5, m.C(0xFF9EAD, .7f));
         });
         // ヘビ: くねくね動く太い体(管)、頭、目、ちろちろ出る舌
@@ -134,7 +134,7 @@ internal static partial class Models3D
             m.Tube(q, 24, C);
             var h = q[^1];
             m.Ball(h.X + 18, h.Y, h.Z, 60, 42, 45, C);
-            foreach (int s in Sides) m.Ball(h.X + 30, h.Y - 16, h.Z + s * 35, 8, K);
+            foreach (int s in Sides) m.Ball(h.X + 30, h.Y - 16, h.Z + s * 35, 8, m.A(K));
             m.Tube([new(h.X + 70, h.Y, h.Z), new(h.X + 115, h.Y, h.Z), new(h.X + 135, h.Y - 15, h.Z)], 3, D);
             m.Limb(h.X + 115, h.Y, h.Z, h.X + 135, h.Y + 15, h.Z, 3, 3, D);
         });
@@ -233,7 +233,7 @@ internal static partial class Models3D
                 float o = MathF.Sin(t * 5f) * .1f;
                 m.Turn(s * 235, -190, s * o, () => { m.Ball(s * 235, -190, 40, 72, 50, 40, C); m.Limb(s * 235, -190, 40, s * 260, -270, 40, 24, 8, C); });
                 m.Limb(s * 48, -50, 40, s * 52, -120, 40, 5, 5, C);
-                m.Ball(s * 52, -125, 40, 20, m.C(0xFFFFFF)); m.Ball(s * 52, -128, 58, 10, 10, 4, K);
+                m.Ball(s * 52, -125, 40, 20, m.C(0xFFFFFF)); m.Ball(s * 52, -128, 58, 10, 10, 4, m.A(K));
             }
         });
         // エビ: 丸まった体の節、扇形の尾、目、長いひげ
@@ -355,8 +355,8 @@ internal static partial class Models3D
             m.Ball(70, 140, 0, 190, 55, 60, C);
             m.Limb(-40, 100, 0, -145, -75, 0, 16, 12, C);
             m.Slab(0, 40, C, -205, -175, -110, -145, -155, -80);
-            foreach (int s in Sides) { m.Ball(-180, -155, s * 22, 18, K); }
-            m.Ball(-120, -145, 0, 18, K);
+            foreach (int s in Sides) { m.Ball(-180, -155, s * 22, 18, m.A(K)); }
+            m.Ball(-120, -145, 0, 18, m.A(K));
             foreach (int s in Sides) { m.Tube([V3(-120, -40, s * 30), V3(-20, -120, s * 40), V3(-85, -200, s * 40)], 9, D); }
             foreach (int x in new[] { 25, 155 }) Legs(m, C, 5, 50, x, 160, x + 45, 235, x + 15, 300);
             m.Limb(250, 140, 0, 325, 110, 0, 4, 2, C);
@@ -372,7 +372,7 @@ internal static partial class Models3D
             }
             m.Limb(0, -20, 0, 0, 270, 0, 14, 8, C);
             m.Ball(0, -45, 0, 34, 64, 34, C);
-            foreach (int s in Sides) m.Ball(s * 20, -115, 10, 24, K);
+            foreach (int s in Sides) m.Ball(s * 20, -115, 10, 24, m.A(K));
         });
     }
 }

@@ -21,6 +21,7 @@ public abstract partial class Q6Art
             var d = new Dictionary<int, (string Name, uint M, uint S, Action<IconB> Draw)[]>();
             foreach (var kv in Icons13) d[kv.Key] = kv.Value;
             foreach (var kv in Icons14) d[kv.Key] = kv.Value;
+            foreach (var kv in Icons15) d[kv.Key] = kv.Value;
             return moreIcons = d;
         }
     }

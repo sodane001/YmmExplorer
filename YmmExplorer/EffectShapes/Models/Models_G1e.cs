@@ -110,7 +110,7 @@ internal static partial class Models3D
             var g = m.C(0x8A95A0);
             m.Turn(0, 0, MathF.PI / 2f, () => m.Cyl(0, 0, 0, 46, 340, C with { W = C.W * .5f }, .1f));
             m.Turn(-60, 0, MathF.PI / 2f, () => m.Cyl(-60, 0, 0, 37, 210, D, .1f));
-            for (int i = 0; i < 7; i++) m.Box(-140 + i * 46, -30, 40, 3, 26, 6, K, .3f);
+            for (int i = 0; i < 7; i++) m.Box(-140 + i * 46, -30, 40, 3, 26, 6, m.A(K), .3f);
             m.Turn(200, 0, MathF.PI / 2f, () => m.Cyl(200, 0, 0, 12, 70, g, .2f));
             m.Limb(235, 0, 0, 350, 0, 0, 2.5f, 1, g);
             m.Limb(-205, 0, 0, -243, 0, 0, 12, 12, g);

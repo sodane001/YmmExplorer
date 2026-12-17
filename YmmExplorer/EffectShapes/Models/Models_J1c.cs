@@ -34,7 +34,7 @@ internal static partial class Models3D
         Q(d, typeof(MorningDewParameter), (p, m, t, v, v2) => // 朝露: 反った葉の上の、光る丸いしずく(ひとつずつ落ちる)
         {
             m.Turn(0, 0, -.3f, () => m.Pitch(0, 0, 0, .3f, () => m.Ball(0, 0, 0, 500, 130, 20, m.C(0x5E9F4A))));
-            for (int i = 0; i < 6; i++) { float x = -300 + i * 120, y = -20 + i * -30; m.Ball(x, y, 40, 24, 22, 22, m.C(p.Color1, .6f)); m.Ball(x - 8, y - 8, 58, 6, W); }
+            for (int i = 0; i < 6; i++) { float x = -300 + i * 120, y = -20 + i * -30; m.Ball(x, y, 40, 24, 22, 22, m.C(p.Color1, .6f)); m.Ball(x - 8, y - 8, 58, 6, m.A(W)); }
             float f = (m.Now * .5f) % 1; m.Ball(320, -170 + f * 400, 40, 16, 20, 16, m.C(p.Color1, .7f * (1 - f)));
         });
         QS(d, typeof(MossForestFloorParameter), (p, m, t, v, v2) => // 苔の地面: でこぼこの苔のかたまり、落ち葉、木の根、差しこむ光
@@ -105,7 +105,7 @@ internal static partial class Models3D
         {
             m.Quad3D(new(-m.W, -m.H, -1500), new(m.W, -m.H, -1500), new(m.W, m.H / 2, 400), new(-m.W, m.H / 2, 400), m.C(0xE8F0F8));
             float f = In(m, 0, 3);
-            for (int i = 0; i < 40; i++) { float g = Math.Clamp(f * 1.3f - DrawKit.H(p.Seed, i) * .3f, 0, 1), x = (DrawKit.H(p.Seed, i, 1) - .5f) * m.W * 1.5f, y = -m.H + (m.H * 1.5f) * g, z = -1500 + 1900 * g; m.Ball(x, y - 60, z, 60 + 80 * DrawKit.H(p.Seed, i, 2), W); }
+            for (int i = 0; i < 40; i++) { float g = Math.Clamp(f * 1.3f - DrawKit.H(p.Seed, i) * .3f, 0, 1), x = (DrawKit.H(p.Seed, i, 1) - .5f) * m.W * 1.5f, y = -m.H + (m.H * 1.5f) * g, z = -1500 + 1900 * g; m.Ball(x, y - 60, z, 60 + 80 * DrawKit.H(p.Seed, i, 2), m.A(W)); }
         });
         Q(d, typeof(GroundCrackParameter), (p, m, t, v, v2) => // 地割れ: 地面の板が割れて、ずれて段になる
         {
@@ -115,8 +115,8 @@ internal static partial class Models3D
                 var crack = Enumerable.Range(0, 9).Select(i => new Vector2(-600 + i * 150, MathF.Sin(i * 2.3f) * 40)).ToList();
                 var top = new List<Vector2> { new(-600, -300), new(600, -300) }; top.AddRange(crack.AsEnumerable().Reverse());
                 var bot = new List<Vector2>(crack) { new(600, 300), new(-600, 300) };
-                m.Slab(top, 0, 60, m.C(p.Color1)); m.Move(0, 30 * k, -50 * k, () => m.Slab(bot, 0, 60, m.C(p.Color1)));
-                m.Tube([.. crack.Select(q => new Vector3(q, -40))], 14 * k + 1, K);
+                m.Slab(top, 0, 60, m.C(p.Color2)); m.Move(0, 30 * k, -50 * k, () => m.Slab(bot, 0, 60, m.C(p.Color2)));   // 地面は色2(前は割れ目の黒い色で塗っていて、まっ黒な板になっていた)
+                m.Tube([.. crack.Select(q => new Vector3(q, -40))], 14 * k + 1, m.C(p.Color1));
             });
         });
         QS(d, typeof(HazyMoonParameter), (p, m, t, v, v2) => // おぼろ月: ぼんやりかすんだ月と、前を流れる透けた雲
@@ -157,7 +157,7 @@ internal static partial class Models3D
             m.Super(x, 60, 60, 180, 25, 60, .6f, .7f, m.C(0xD9C4A0));
             m.Ball(x - 40, -30, 60, 110, m.C(p.Color1));
             m.Tube([.. Enumerable.Range(0, 30).Select(i => { float ag = i * .3f, r = 100 - i * 3; return new Vector3(x - 40 + MathF.Cos(ag) * r, -30 + MathF.Sin(ag) * r, 165); })], 4, Sculpt.Dark(m.C(p.Color1), .7f));
-            foreach (int s in Sides) { m.Limb(x + 150, 40, 60 + s * 15, x + 170, -40, 60 + s * 25, 4, 4, m.C(0xD9C4A0)); m.Ball(x + 170, -45, 60 + s * 25, 9, K); }
+            foreach (int s in Sides) { m.Limb(x + 150, 40, 60 + s * 15, x + 170, -40, 60 + s * 25, 4, 4, m.C(0xD9C4A0)); m.Ball(x + 170, -45, 60 + s * 25, 9, m.A(K)); }
         });
 
         // ---------------------------------------------------------------- 205 和の行事・小物
@@ -166,8 +166,8 @@ internal static partial class Models3D
             SkyWall(m, m.C(0xFFF3E0), m.C(0xFFE0B2), -1500);
             m.Lathe(0, -200, m.C(p.Color1), 0, -100, 140, -100, 220, m.H * .45f, 0, m.H * .45f);
             m.Cyl(0, -60, -200, 150, 80, m.C(0xFFD54A), .1f);
-            m.Ball(0, -230, -200, 70, m.C(0xFFE0C8)); m.Ball(0, -260, -210, 80, 70, 70, K);
-            for (int i = 0; i < 3; i++) { float x = -m.W * .3f + ((m.Now * 60 + i * 300) % (m.W * .8f)), y = -m.H * .3f + i * 60, fl = MathF.Sin(m.Now * 4 + i) * .4f; m.Ball(x, y, -400, 40, 14, 14, W); foreach (int s in Sides) m.Pitch(x, y, -400, s * fl, () => m.Tri3D(new(x - 20, y, -400), new(x + 20, y, -400), new(x, y, -400 + s * 90), W)); }
+            m.Ball(0, -230, -200, 70, m.C(0xFFE0C8)); m.Ball(0, -260, -210, 80, 70, 70, m.A(K));
+            for (int i = 0; i < 3; i++) { float x = -m.W * .3f + ((m.Now * 60 + i * 300) % (m.W * .8f)), y = -m.H * .3f + i * 60, fl = MathF.Sin(m.Now * 4 + i) * .4f; m.Ball(x, y, -400, 40, 14, 14, m.A(W)); foreach (int s in Sides) m.Pitch(x, y, -400, s * fl, () => m.Tri3D(new(x - 20, y, -400), new(x + 20, y, -400), new(x, y, -400 + s * 90), m.A(W))); }
         });
         Q(d, typeof(KabutoDecorParameter), (p, m, t, v, v2) => // 兜飾り: 半球の鉢、左右に張り出す吹き返し、金の鍬形、台
         {
@@ -187,14 +187,14 @@ internal static partial class Models3D
             SkyWall(m, m.C(0x0A1030), m.C(0x1A2050), -1800);
             Ground(m, m.H * .4f, m.C(0x3A3020));
             m.Box(0, m.H * .1f, -600, 400, 300, 400, m.C(0x8A5A32), .05f);
-            for (int i = 0; i < 8; i++) m.Box(-180 + i * 52, m.H * .2f, -395, 50, 120, 4, i % 2 == 0 ? m.C(0xE53935) : W, .05f);
-            foreach (int s in Sides) { var rope = Enumerable.Range(0, 11).Select(i => { float f = i / 10f; return new Vector3(s * (200 + 900 * f), -m.H * .15f + MathF.Sin(f * MathF.PI) * 60 + f * 100, -600 + 400 * f); }).ToList(); m.Tube(rope, 2, K); for (int i = 1; i < 10; i++) m.Ball(rope[i].X, rope[i].Y + 40, rope[i].Z, 26, 36, 26, m.C(p.Color1)); }
+            for (int i = 0; i < 8; i++) m.Box(-180 + i * 52, m.H * .2f, -395, 50, 120, 4, i % 2 == 0 ? m.C(0xE53935) : m.A(W), .05f);
+            foreach (int s in Sides) { var rope = Enumerable.Range(0, 11).Select(i => { float f = i / 10f; return new Vector3(s * (200 + 900 * f), -m.H * .15f + MathF.Sin(f * MathF.PI) * 60 + f * 100, -600 + 400 * f); }).ToList(); m.Tube(rope, 2, m.A(K)); for (int i = 1; i < 10; i++) m.Ball(rope[i].X, rope[i].Y + 40, rope[i].Z, 26, 36, 26, m.C(p.Color1)); }
         });
         Q(d, typeof(ShichiGoSanParameter), (p, m, t, v, v2) => // 七五三: 紅白のしまの千歳飴と、鶴亀の絵の長い袋
         {
-            m.Box(-150, 0, 0, 200, 600, 30, m.C(p.Color1), .1f); m.Text("千歳飴", 50, -150, -150, 16, 4, W);
-            m.Ball(-150, 80, 20, 40, 14, 6, W);
-            m.Turn(150, 0, -.2f, () => { m.Cyl(150, 0, 0, 30, 650, W, .2f); for (int i = 0; i < 8; i++) m.Cyl(150, -280 + i * 80, 0, 31, 20, m.C(0xE53935), .2f); });
+            m.Box(-150, 0, 0, 200, 600, 30, m.C(p.Color1), .1f); m.Text("千歳飴", 50, -150, -150, 16, 4, m.A(W));
+            m.Ball(-150, 80, 20, 40, 14, 6, m.A(W));
+            m.Turn(150, 0, -.2f, () => { m.Cyl(150, 0, 0, 30, 650, m.A(W), .2f); for (int i = 0; i < 8; i++) m.Cyl(150, -280 + i * 80, 0, 31, 20, m.C(0xE53935), .2f); });
         });
         Q(d, typeof(BigCleaningParameter), (p, m, t, v, v2) => // 大掃除: 左右に動くほうき(柄と穂)と、舞い上がるほこりの玉
         {
@@ -204,11 +204,11 @@ internal static partial class Models3D
         });
         Q(d, typeof(NewYearCardParameter), (p, m, t, v, v2) => // 年賀状: 少し傾いた厚いはがき、文字と赤い丸いはんこ
         {
-            m.Turn(0, 0, -.08f, () => { m.Box(0, 0, 0, 420, 620, 6, m.C(0xFFFBF2), .02f); m.Text(Str(p), 80, 0, -100, 4, 3, K, 380); m.Disc(100, 180, 6, 70, 70, 10, m.C(p.Color1), .3f); m.Text("寿", 60, 100, 180, 12, 2, W); });
+            m.Turn(0, 0, -.08f, () => { m.Box(0, 0, 0, 420, 620, 6, m.C(0xFFFBF2), .02f); m.Text(Str(p), 80, 0, -100, 4, 3, m.A(K), 380); m.Disc(100, 180, 6, 70, 70, 10, m.C(p.Color1), .3f); m.Text("寿", 60, 100, 180, 12, 2, m.A(W)); });
         });
         Q(d, typeof(KagamiMochiParameter), (p, m, t, v, v2) => // 鏡餅: 三方の台、紙、大小2段の丸い餅、上のみかん
         {
-            m.Box(0, 250, 0, 500, 120, 400, m.C(0xD9B07E), .1f); m.Box(0, 180, 0, 440, 20, 360, W, .1f);
+            m.Box(0, 250, 0, 500, 120, 400, m.C(0xD9B07E), .1f); m.Box(0, 180, 0, 440, 20, 360, m.A(W), .1f);
             m.Ball(0, 100, 0, 220, 90, 220, m.C(0xFFFBF2)); m.Ball(0, -20, 0, 170, 70, 170, m.C(0xFFFBF2));
             m.Ball(0, -120, 0, 60, m.C(p.Color1)); m.Ball(0, -180, 0, 20, 10, 30, m.C(0x4E8F4A));
         });
@@ -224,26 +224,26 @@ internal static partial class Models3D
         {
             float sh = m.Now < 1.2f ? MathF.Sin(m.Now * 20) * .3f : 0;
             m.Turn(-200, 100, sh, () => { int keep = m.Seg; m.Seg = 6; m.Cyl(-200, 0, 0, 90, 340, m.C(0xC9A06A), .1f); m.Seg = keep; });
-            if (m.Now > 1.2f) { float k = Ease(In(m, 1.4f, .5f)); m.Box(220, 0, 0, 260 * k, 520, 6, W, .02f); m.Text(Str(p), 140, 220, 0, 6, 6, m.C(p.Color1)); }
+            if (m.Now > 1.2f) { float k = Ease(In(m, 1.4f, .5f)); m.Box(220, 0, 0, 260 * k, 520, 6, m.A(W), .02f); m.Text(Str(p), 140, 220, 0, 6, 6, m.C(p.Color1)); }
         });
         Q(d, typeof(KakizomeParameter), (p, m, t, v, v2) => // 書き初め: 下敷きの毛せん、長い半紙と墨の字、筆
         {
-            m.Box(0, 0, -10, 600, 900, 10, m.C(0xC62828), .02f); m.Box(0, 0, 0, 440, 820, 4, W, .01f);
+            m.Box(0, 0, -10, 600, 900, 10, m.C(0xC62828), .02f); m.Box(0, 0, 0, 440, 820, 4, m.A(W), .01f);
             m.Text(Str(p), 160, 0, 0, 4, 6, m.C(p.Color1), 400);
-            m.Turn(260, -200, .6f, () => { m.Cyl(300, -280, 60, 14, 300, m.C(0x5D4037), .2f); m.Lathe(300, 60, K, 14, -130, 4, -60, 0, -60); });
+            m.Turn(260, -200, .6f, () => { m.Cyl(300, -280, 60, 14, 300, m.C(0x5D4037), .2f); m.Lathe(300, 60, m.A(K), 14, -130, 4, -60, 0, -60); });
         });
         Q(d, typeof(DarumaEyesParameter), (p, m, t, v, v2) => // だるま: 赤い丸い体、白い顔、入れられる目の玉
         {
             m.Ball(0, 0, 0, 280, 300, 260, m.C(p.Color1));
             m.Ball(0, -80, 200, 160, 120, 60, m.C(0xFFF5E6));
-            foreach (int s in Sides) { m.Ball(s * 70, -100, 250, 34, W); if (s < 0 || m.Now > 1) m.Ball(s * 70, -100, 280, 20, K); }
+            foreach (int s in Sides) { m.Ball(s * 70, -100, 250, 34, m.A(W)); if (s < 0 || m.Now > 1) m.Ball(s * 70, -100, 280, 20, m.A(K)); }
             m.Tube(ArcPts3(0, 50, 100, .3f, 2.8f, 230, 12), 6, m.C(0xFFD54A));
         });
         Q(d, typeof(LuckyCatParameter), (p, m, t, v, v2) => // 招き猫: 丸い体と頭、三角の耳、上下にゆれる招く手、小判
         {
             var c = m.C(0xFFFFFF);
             m.Ball(0, 120, 0, 200, 220, 170, c); m.Ball(0, -150, 0, 160, 140, 140, c);
-            foreach (int s in Sides) { m.Tri3D(new(s * 60, -260, 20), new(s * 150, -250, 20), new(s * 120, -340, 20), c); m.Ball(s * 60, -170, 120, 14, K); }
+            foreach (int s in Sides) { m.Tri3D(new(s * 60, -260, 20), new(s * 150, -250, 20), new(s * 120, -340, 20), c); m.Ball(s * 60, -170, 120, 14, m.A(K)); }
             float wave = MathF.Sin(m.Now * 4) * .3f;
             m.Turn(-200, 60, wave, () => { m.Limb(-200, 60, 0, -250, -120, 0, 45, 40, c); m.Ball(-250, -145, 0, 48, c); });
             m.Disc(0, 130, 170, 90, 50, 14, m.C(0xFFD54A), .3f); m.Torus(0, -40, 120, 100, 10, m.C(p.Color1));
@@ -270,18 +270,18 @@ internal static partial class Models3D
             m.Lathe(0, 0, m.C(0x4A3A30), 0, m.H * .4f, 90, m.H * .4f, 110, m.H * .25f, 0, m.H * .25f);
             m.Ball(0, m.H * .25f, 0, 100, 10, 100, m.C(p.Color1));
         });
-        QS(d, typeof(CrestSymbolParameter), (p, m, t, v, v2) => // 家紋: 厚い丸い黒の札に、浮き彫りの花の紋
+        QS(d, typeof(CrestSymbolParameter), (p, m, t, v, v2) => // 家紋: 厚い丸い札(色1)に、浮き彫りの花の紋(色2。前は白で決め打ちだった)
         {
-            m.Disc(0, 0, 0, 300, 300, 60, m.C(p.Color1), .3f); m.Torus(0, 0, 32, 270, 8, W);
-            for (int i = 0; i < 5; i++) { float ag = -MathF.PI / 2 + i * MathF.Tau / 5; m.Ball(MathF.Cos(ag) * 110, MathF.Sin(ag) * 110, 40, 90, 90, 16, W); }
+            m.Disc(0, 0, 0, 300, 300, 60, m.C(p.Color1), .3f); m.Torus(0, 0, 32, 270, 8, m.C(p.Color2));
+            for (int i = 0; i < 5; i++) { float ag = -MathF.PI / 2 + i * MathF.Tau / 5; m.Ball(MathF.Cos(ag) * 110, MathF.Sin(ag) * 110, 40, 90, 90, 16, m.C(p.Color2)); }
             m.Disc(0, 0, 50, 50, 50, 10, m.C(p.Color1), .5f);
         });
         Q(d, typeof(KabukiMieParameter), (p, m, t, v, v2) => // 歌舞伎の見得: 白い顔に赤い隈取りの線、にらむ目、放射の光
         {
             float k = Ease(In(m, 0, .3f));
             for (int i = 0; i < 16; i++) { float ag = i * MathF.Tau / 16; m.Tri3D(new(0, 0, -50), new(MathF.Cos(ag - .1f) * 700 * k, MathF.Sin(ag - .1f) * 700 * k, -100), new(MathF.Cos(ag + .1f) * 700 * k, MathF.Sin(ag + .1f) * 700 * k, -100), m.C(0xFFD54A, .4f)); }
-            m.Ball(0, 0, 0, 220, 260, 200, W);
-            foreach (int s in Sides) { m.Tube(Sculpt.OnFront(0, 0, 0, 220, 260, 200, 3, [new(s * 40, -80), new(s * 140, -160), new(s * 200, -60)]), 8, m.C(p.Color1)); m.Ball(s * 80, -60, 180, 30, 14, 8, K); }
+            m.Ball(0, 0, 0, 220, 260, 200, m.A(W));
+            foreach (int s in Sides) { m.Tube(Sculpt.OnFront(0, 0, 0, 220, 260, 200, 3, [new(s * 40, -80), new(s * 140, -160), new(s * 200, -60)]), 8, m.C(p.Color1)); m.Ball(s * 80, -60, 180, 30, 14, 8, m.A(K)); }
             m.Tube(Sculpt.OnFront(0, 0, 0, 220, 260, 200, 3, Sculpt.ArcPts(0, 160, 80, 3.6f, 5.8f, 10)), 8, m.C(p.Color1));
         });
         Q(d, typeof(FoldingFanParameter), (p, m, t, v, v2) => // 扇子: 骨を軸に、山折り谷折りしながら開く扇
@@ -313,7 +313,7 @@ internal static partial class Models3D
             m.Pitch(0, -90, 0, MathF.PI / 2, () => m.Torus(0, -90, 0, 240, 14, m.C(0x3A3A3A)));
             m.Ball(0, -80, 0, 230, 20, 230, m.C(p.Color1));
             for (int i = 0; i < 8; i++) { float f = ((m.Now * .8f + i / 8f) % 1); m.Ball((DrawKit.H(p.Seed, i) - .5f) * 300, -90 - f * 250, (DrawKit.H(p.Seed, i, 1) - .5f) * 300, 14 + 20 * f, m.C(p.Color1, .7f * (1 - f))); }
-            for (int i = 0; i < 3; i++) { float ag = i * MathF.Tau / 3; m.Limb(MathF.Cos(ag) * 180, 150, MathF.Sin(ag) * 180, MathF.Cos(ag) * 220, 300, MathF.Sin(ag) * 220, 14, 10, K); }
+            for (int i = 0; i < 3; i++) { float ag = i * MathF.Tau / 3; m.Limb(MathF.Cos(ag) * 180, 150, MathF.Sin(ag) * 180, MathF.Cos(ag) * 220, 300, MathF.Sin(ag) * 220, 14, 10, m.A(K)); }
         });
         QS(d, typeof(DragonBreathParameter), (p, m, t, v, v2) => // ドラゴンの炎: 奥から手前へ、ふくらみながら吹きつける炎の玉
         {
@@ -343,7 +343,7 @@ internal static partial class Models3D
             Vector4 Col(float y) => y > line ? m.C(0x8A8A8A) : m.C(p.Color1);
             m.Ball(0, -220, 0, 70, Col(-220)); m.Limb(0, -140, 0, 0, 80, 0, 80, 60, Col(-30));
             foreach (int s in Sides) { m.Limb(s * 40, 80, 0, s * 50, 300, 0, 30, 26, Col(190)); m.Limb(s * 90, -120, 0, s * 150, 60, 0, 24, 20, Col(-30)); }
-            m.Tube([new(-30, 300, 70), new(10, 200, 70), new(-20, line + 40, 70)], 2, K);
+            m.Tube([new(-30, 300, 70), new(10, 200, 70), new(-20, line + 40, 70)], 2, m.A(K));
         });
         QS(d, typeof(TimeRewindParameter), (p, m, t, v, v2) => // 時を戻す: 逆に回る大きな時計の輪と針、流れていく光の線
         {
@@ -364,6 +364,7 @@ internal static partial class Models3D
         });
         Q(d, typeof(UfoEscapeParameter), (p, m, t, v, v2) => // UFO: 円盤(ドームとふち)が光の柱を残して奥へ飛び去る
         {
+            float leave = In(m, 2.1f, .2f); if (leave >= 1) return; m.Al *= 1 - leave;   // 2Dと同じく、飛び去ったら消える(前は小さな円盤が残り続けた)
             float k = Ease(In(m, .3f, 1.2f)), x = 600 * k, y = -500 * k, z = -1500 * k;
             m.Move(x, y, z, () =>
             {
@@ -425,7 +426,7 @@ internal static partial class Models3D
         {
             m.Box(0, 0, -20, 1400, 700, 10, m.C(0x4A148C), .02f);
             var it = p.ItemsForModel;
-            for (int i = 0; i < 3; i++) { float x = (i - 1) * 380, k = Ease(In(m, .3f + i * .5f, .4f)); m.Yaw(x, 0, 0, MathF.PI * (1 - k), () => { m.Box(x, 0, 0, 260, 420, 8, m.C(0xFFF8E1), .05f); m.Box(x, 0, -5, 250, 410, 2, m.C(p.Color1), .05f); Gem(m, Pts(StarPts(x, -40, 60, 8, .5f, 0)), x, -40, 0f, 2, 6, m.C(0xFFD54A), m.C(0xFFD54A)); if (i < it.Count) m.Text(it[i], 36, x, 150, 6, 3, K, 240); }); }
+            for (int i = 0; i < 3; i++) { float x = (i - 1) * 380, k = Ease(In(m, .3f + i * .5f, .4f)); m.Yaw(x, 0, 0, MathF.PI * (1 - k), () => { m.Box(x, 0, 0, 260, 420, 8, m.C(0xFFF8E1), .05f); m.Box(x, 0, -5, 250, 410, 2, m.C(p.Color1), .05f); Gem(m, Pts(StarPts(x, -40, 60, 8, .5f, 0)), x, -40, 0f, 2, 6, m.C(0xFFD54A), m.C(0xFFD54A)); if (i < it.Count) m.Text(it[i], 36, x, 150, 6, 3, m.A(K), 240); }); }
         });
         Q(d, typeof(CrystalBallParameter), (p, m, t, v, v2) => // 水晶玉: 台座と透けた球、中で渦巻く光、手の影
         {

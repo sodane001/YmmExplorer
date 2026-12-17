@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -193,6 +193,87 @@ public static class AiMedia
         catch (Exception ex) { r.Text.AppendLine("(このファイルを開けませんでした: " + ex.Message + ")"); }
         finally { if (wav != null) try { File.Delete(wav); } catch { } }
         return r;
+    }
+
+    /// <summary>
+    /// 声・音が大きくなる区間(秒)。歌詞の時間合わせに使う。
+    /// 低い音(ベース・和音)より高い音を重く見るため、1つ前の値との差の大きさで測る
+    /// </summary>
+    public static async Task<List<(double s, double e)>> VoiceSegmentsAsync(string path, CancellationToken ct)
+    {
+        var file = await StorageFile.GetFileFromPathAsync(path).AsTask(ct);
+        var wav = Path.Combine(Path.GetTempPath(), "YmmExplorer_ai_seg_" + Guid.NewGuid().ToString("N") + ".wav");
+        try
+        {
+            if (!await TranscodeAsync(file, wav, MediaEncodingProfile.CreateWav(AudioEncodingQuality.Medium), ct)) return new();
+            return await Task.Run(() => Segments(wav), ct);
+        }
+        finally { try { File.Delete(wav); } catch { } }
+    }
+
+    static List<(double s, double e)> Segments(string path)
+    {
+        var res = new List<(double, double)>();
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var br = new BinaryReader(fs);
+        if (new string(br.ReadChars(4)) != "RIFF") return res;
+        br.ReadInt32();
+        if (new string(br.ReadChars(4)) != "WAVE") return res;
+        int format = 0, channels = 1, bits = 16, rate = 44100;
+        long dataPos = -1, dataLen = 0;
+        while (fs.Position + 8 <= fs.Length)
+        {
+            var id = new string(br.ReadChars(4));
+            long len = br.ReadUInt32();
+            long next = fs.Position + len + (len & 1);
+            if (id == "fmt ")
+            {
+                format = br.ReadUInt16(); channels = Math.Max(1, (int)br.ReadUInt16()); rate = br.ReadInt32(); br.ReadInt32(); br.ReadUInt16(); bits = br.ReadUInt16();
+                if (format == 0xFFFE && len >= 26) { br.ReadUInt16(); br.ReadUInt16(); br.ReadUInt32(); format = br.ReadUInt16(); }
+            }
+            else if (id == "data") { dataPos = fs.Position; dataLen = (len == 0 || dataPos + len > fs.Length) ? fs.Length - dataPos : len; break; }
+            if (next > fs.Length) break;
+            fs.Position = next;
+        }
+        int bytes = bits / 8;
+        if (dataPos < 0 || rate <= 0 || !((format == 1 && bytes == 2) || (format == 3 && bytes == 4))) return res;
+        fs.Position = dataPos;
+        int win = Math.Max(1, rate / 50);       // 20ms
+        var env = new List<double>();
+        double prev = 0, acc = 0; int n = 0;
+        long frames = dataLen / (bytes * channels);
+        for (long i = 0; i < frames; i++)
+        {
+            double v = 0;
+            for (int c = 0; c < channels; c++) v += format == 1 ? br.ReadInt16() / 32768.0 : br.ReadSingle();
+            v /= channels;
+            var d = v - prev; prev = v;
+            acc += d * d; n++;
+            if (n == win) { env.Add(10 * Math.Log10(acc / n + 1e-12)); acc = 0; n = 0; }
+        }
+        if (env.Count < 10) return res;
+        var sorted = env.OrderBy(x => x).ToList();
+        double floor = sorted[(int)(sorted.Count * 0.15)], top = sorted[(int)(sorted.Count * 0.95)];
+        if (top - floor < 6) return res;         // ずっと同じ大きさ(区切りが無い)
+        double thr = floor + 0.4 * (top - floor), step = 0.02;
+        // なめらかにする(前後 60ms)
+        var sm = new double[env.Count];
+        for (int i = 0; i < env.Count; i++) { double s = 0; int k = 0; for (int j = Math.Max(0, i - 3); j <= Math.Min(env.Count - 1, i + 3); j++) { s += env[j]; k++; } sm[i] = s / k; }
+        int start = -1;
+        for (int i = 0; i <= sm.Length; i++)
+        {
+            bool on = i < sm.Length && sm[i] > thr;
+            if (on && start < 0) start = i;
+            else if (!on && start >= 0) { res.Add((start * step, i * step)); start = -1; }
+        }
+        // 短いすき間はつなぎ、短すぎる区間は捨てる
+        var merged = new List<(double s, double e)>();
+        foreach (var r in res)
+        {
+            if (merged.Count > 0 && r.Item1 - merged[^1].e < 0.25) merged[^1] = (merged[^1].s, r.Item2);
+            else merged.Add(r);
+        }
+        return merged.Where(x => x.e - x.s >= 0.25).ToList();
     }
 
     static async Task<bool> TranscodeAsync(StorageFile src, string dstPath, MediaEncodingProfile profile, CancellationToken ct)
@@ -416,5 +497,207 @@ public static class AiMedia
         var op = comp.RenderToFileAsync(dst, MediaTrimmingPreference.Fast, profile);
         var result = await op.AsTask(ct);
         return result == TranscodeFailureReason.None && new FileInfo(outPath).Length > 1000;
+    }
+
+    // ---------------------------------------------------------------- 曲の分析(文字PV 用)
+    /// <summary>曲の分析。Loud = 0.1秒ごとの音の大きさ(dB)、Bpm = 拍の速さ(分からなければ 0)、BeatOffset = 最初の拍(秒)</summary>
+    public sealed record SongAnalysis(double Duration, double Bpm, double BeatOffset, double[] Loud)
+    {
+        /// <summary>区間(曲の秒)の平均の大きさ(dB)</summary>
+        public double LoudAt(double s, double e)
+        {
+            int a = Math.Clamp((int)(s * 10), 0, Math.Max(0, Loud.Length - 1)), b = Math.Clamp((int)Math.Ceiling(e * 10), a + 1, Loud.Length);
+            if (Loud.Length == 0) return 0;
+            double sum = 0; for (int i = a; i < b; i++) sum += Loud[i];
+            return sum / Math.Max(1, b - a);
+        }
+
+        /// <summary>拍の長さ(秒)。分からなければ 0</summary>
+        public double Beat => Bpm > 0 ? 60.0 / Bpm : 0;
+    }
+
+    static readonly Dictionary<string, SongAnalysis> analysisCache = new();
+
+    public static async Task<SongAnalysis?> AnalyzeSongAsync(string path, CancellationToken ct)
+    {
+        string key = "";
+        try { var fi = new FileInfo(path); key = $"{fi.FullName}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}"; } catch { }
+        if (key.Length > 0 && analysisCache.TryGetValue(key, out var hit)) return hit;
+        var file = await StorageFile.GetFileFromPathAsync(path).AsTask(ct);
+        var wav = Path.Combine(Path.GetTempPath(), "YmmExplorer_ai_song_" + Guid.NewGuid().ToString("N") + ".wav");
+        try
+        {
+            if (!await TranscodeAsync(file, wav, MediaEncodingProfile.CreateWav(AudioEncodingQuality.Medium), ct)) return null;
+            var r = await Task.Run(() => Analyze(wav), ct);
+            if (r != null && key.Length > 0) analysisCache[key] = r;
+            return r;
+        }
+        finally { try { File.Delete(wav); } catch { } }
+    }
+
+    /// <summary>
+    /// 歌を聞き取りやすくした音声を、chunk 秒ずつ(前後 overlap 秒重ねて)作る。
+    /// 左右の真ん中(歌はたいてい真ん中)を取り、低音(150Hz より下)と高音(7kHz より上)を削り、大きさをそろえて、16kHz の WAV にする
+    /// </summary>
+    public static async Task<List<(byte[] wav, double offset, double length)>> VocalChunksAsync(string path, double chunk, double overlap, CancellationToken ct)
+    {
+        var res = new List<(byte[], double, double)>();
+        var file = await StorageFile.GetFileFromPathAsync(path).AsTask(ct);
+        var wav = Path.Combine(Path.GetTempPath(), "YmmExplorer_ai_voc_" + Guid.NewGuid().ToString("N") + ".wav");
+        try
+        {
+            if (!await TranscodeAsync(file, wav, MediaEncodingProfile.CreateWav(AudioEncodingQuality.Medium), ct)) return res;
+            return await Task.Run(() =>
+            {
+                if (ReadMono(wav) is not var (x, rate) || x.Length < rate) return res;
+                // 帯域を絞る(2次のハイパス 150Hz → ローパス 7kHz)
+                var y = Biquad(Biquad(x, rate, 150, true), rate, 7000, false);
+                // 16kHz にする(直線で補う)
+                const int outRate = 16000;
+                int n = (int)((long)y.Length * outRate / rate);
+                var z = new float[n];
+                for (int i = 0; i < n; i++)
+                {
+                    double p = i * (double)rate / outRate; int k = (int)p; double f = p - k;
+                    z[i] = (float)(y[Math.Min(k, y.Length - 1)] * (1 - f) + y[Math.Min(k + 1, y.Length - 1)] * f);
+                }
+                double dur = n / (double)outRate;
+                for (double off = 0; off < dur - 0.5; off += chunk - overlap)
+                {
+                    double len = Math.Min(chunk, dur - off);
+                    int a0 = (int)(off * outRate), a1 = Math.Min(n, (int)((off + len) * outRate));
+                    // 区間ごとに大きさをそろえる(いちばん大きい所を 0.9 に)
+                    float peak = 1e-4f;
+                    for (int i = a0; i < a1; i++) peak = Math.Max(peak, Math.Abs(z[i]));
+                    float g = (float)Math.Min(20, 0.9 / peak);
+                    using var ms = new MemoryStream();
+                    using (var bw = new BinaryWriter(ms, System.Text.Encoding.ASCII, true))
+                    {
+                        int cnt = a1 - a0;
+                        bw.Write("RIFF".ToCharArray()); bw.Write(36 + cnt * 2); bw.Write("WAVE".ToCharArray());
+                        bw.Write("fmt ".ToCharArray()); bw.Write(16); bw.Write((short)1); bw.Write((short)1); bw.Write(outRate); bw.Write(outRate * 2); bw.Write((short)2); bw.Write((short)16);
+                        bw.Write("data".ToCharArray()); bw.Write(cnt * 2);
+                        for (int i = a0; i < a1; i++) bw.Write((short)Math.Clamp(z[i] * g * 32767, -32768, 32767));
+                    }
+                    res.Add((ms.ToArray(), off, len));
+                    if (off + len >= dur - 0.01) break;
+                }
+                return res;
+            }, ct);
+        }
+        finally { try { File.Delete(wav); } catch { } }
+    }
+
+    /// <summary>2次のフィルター(RBJ)。high = true でハイパス</summary>
+    static float[] Biquad(float[] x, int rate, double freq, bool high)
+    {
+        double w = 2 * Math.PI * freq / rate, cs = Math.Cos(w), al = Math.Sin(w) / (2 * 0.707);
+        double b0 = high ? (1 + cs) / 2 : (1 - cs) / 2, b1 = high ? -(1 + cs) : 1 - cs, b2 = b0, a0 = 1 + al, a1 = -2 * cs, a2 = 1 - al;
+        b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0;
+        var y = new float[x.Length];
+        double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (int i = 0; i < x.Length; i++)
+        {
+            double v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = (float)v;
+        }
+        return y;
+    }
+
+    /// <summary>WAV を1チャンネルの数の並びにする(16bit・32bit float)</summary>
+    static (float[] mono, int rate)? ReadMono(string path)
+    {
+        using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var br = new BinaryReader(fs);
+        if (new string(br.ReadChars(4)) != "RIFF") return null;
+        br.ReadInt32();
+        if (new string(br.ReadChars(4)) != "WAVE") return null;
+        int format = 0, channels = 1, bits = 16, rate = 44100;
+        long dataPos = -1, dataLen = 0;
+        while (fs.Position + 8 <= fs.Length)
+        {
+            var id = new string(br.ReadChars(4));
+            long len = br.ReadUInt32();
+            long next = fs.Position + len + (len & 1);
+            if (id == "fmt ")
+            {
+                format = br.ReadUInt16(); channels = Math.Max(1, (int)br.ReadUInt16()); rate = br.ReadInt32(); br.ReadInt32(); br.ReadUInt16(); bits = br.ReadUInt16();
+                if (format == 0xFFFE && len >= 26) { br.ReadUInt16(); br.ReadUInt16(); br.ReadUInt32(); format = br.ReadUInt16(); }
+            }
+            else if (id == "data") { dataPos = fs.Position; dataLen = (len == 0 || dataPos + len > fs.Length) ? fs.Length - dataPos : len; break; }
+            if (next > fs.Length) break;
+            fs.Position = next;
+        }
+        int bytes = bits / 8;
+        if (dataPos < 0 || rate <= 0 || !((format == 1 && bytes == 2) || (format == 3 && bytes == 4))) return null;
+        fs.Position = dataPos;
+        long frames = Math.Min(dataLen / (bytes * channels), (long)rate * 60 * 15);     // 15分まで
+        var mono = new float[frames];
+        for (long i = 0; i < frames; i++)
+        {
+            double v = 0;
+            for (int c = 0; c < channels; c++) v += format == 1 ? br.ReadInt16() / 32768.0 : br.ReadSingle();
+            mono[i] = (float)(v / channels);
+        }
+        return (mono, rate);
+    }
+
+    static SongAnalysis? Analyze(string wav)
+    {
+        if (ReadMono(wav) is not var (x, rate) || x.Length < rate) return null;
+        double dur = x.Length / (double)rate;
+        // 0.1秒ごとの大きさ(dB)
+        int w10 = Math.Max(1, rate / 10);
+        var loud = new double[x.Length / w10];
+        for (int i = 0; i < loud.Length; i++)
+        {
+            double acc = 0; for (int k = i * w10; k < (i + 1) * w10; k++) acc += x[k] * (double)x[k];
+            loud[i] = 10 * Math.Log10(acc / w10 + 1e-10);
+        }
+        // 拍: 10ms ごとの「音の立ち上がり」の強さを作り、自己相関で 70〜180 BPM の周期を探す
+        int hop = Math.Max(1, rate / 100);
+        var en = new double[x.Length / hop];
+        double prev = 0;
+        for (int i = 0; i < en.Length; i++)
+        {
+            double acc = 0, last = 0;
+            for (int k = i * hop; k < (i + 1) * hop; k++) { double d = x[k] - last; last = x[k]; acc += d * d; }
+            double db = 10 * Math.Log10(acc / hop + 1e-10);
+            en[i] = Math.Max(0, db - prev); prev = db;
+        }
+        double mean = en.Average();
+        for (int i = 0; i < en.Length; i++) en[i] -= mean;
+        double bestScore = 0, bpm = 0; int bestLag = 0;
+        for (int lag = 33; lag <= 86; lag++)          // 0.33〜0.86 秒 = 180〜70 BPM
+        {
+            double s = 0; for (int i = lag; i < en.Length; i++) s += en[i] * en[i - lag];
+            s /= en.Length - lag;
+            double b = 6000.0 / lag;
+            s *= 1 - 0.25 * Math.Abs(Math.Log2(b / 120));      // 120 BPM ぐらいを少し優先
+            if (s > bestScore) { bestScore = s; bestLag = lag; }
+        }
+        double offset = 0;
+        if (bestLag > 0)
+        {
+            // 細かい周期(小数)に直す
+            double fine = bestLag, fineScore = 0;
+            for (double l = bestLag - 1; l <= bestLag + 1; l += 0.05)
+            {
+                double s = 0; int cnt = 0;
+                for (double t = l; t < en.Length; t += l) { int i = (int)t, j = (int)(t - l); s += en[i] * en[j]; cnt++; }
+                if (cnt > 0 && s / cnt > fineScore) { fineScore = s / cnt; fine = l; }
+            }
+            bpm = 6000.0 / fine;
+            // 最初の拍: 周期の中で、立ち上がりが いちばんそろう位置
+            double bestPh = 0, phScore = double.MinValue;
+            for (int ph = 0; ph < (int)fine; ph++)
+            {
+                double s = 0; for (double t = ph; t < en.Length; t += fine) s += en[(int)t];
+                if (s > phScore) { phScore = s; bestPh = ph; }
+            }
+            offset = bestPh / 100.0;
+            if (bestScore <= 0) bpm = 0;
+        }
+        return new SongAnalysis(dur, Math.Round(bpm, 1), offset, loud);
     }
 }

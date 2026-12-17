@@ -723,6 +723,7 @@ public class ExplorerViewModel : NotifyBase, IDisposable
         EffectShapes = new EffectShapeBrowserVm(PlaceShapeByKeyAsync, PlacePvRecipeAsync, settings.IsShapeShown);
         FxBrowser = new FxBrowserVm(settings);
         TextBrowser = new TextBrowserVm(settings);
+        Progress = new ProgressBoardVm();
         _ = FxCatalog.EnsureAsync(settings.FxSampleImage ?? "");     // 初回だけ、サンプル画像にエフェクトをかけたサムネイルを作る
         _ = EffectShapeCatalog.EnsureAsync();       // 初回だけ、全図形のサムネイルを作ってプラグインフォルダーに保存する
         ItemEditor = new ItemEditorVm(() => ShowItemView);
@@ -845,6 +846,7 @@ public class ExplorerViewModel : NotifyBase, IDisposable
         EffectShapes.Dispose();
         FxBrowser.Dispose();
         TextBrowser.Dispose();
+        Progress.Dispose();
         AiEdit.Dispose();
         foreach (var g in TabGroups.All) g.TabsChanged -= OnTabsChanged;
         WindowTabs.Changed -= OnTabsChanged;
@@ -1049,6 +1051,10 @@ public class ExplorerViewModel : NotifyBase, IDisposable
     public FxBrowserVm FxBrowser { get; }
     /// <summary>テキストタブ(標準のテンプレート)</summary>
     public TextBrowserVm TextBrowser { get; }
+    /// <summary>編集進度タブ(動画ごとの工程と進度)</summary>
+    public ProgressBoardVm Progress { get; }
+    public bool IsProgressTab => selectedKind == TabKind.Progress;
+    public bool ShowProgressView => IsProgressTab && !isSettingsPageOpen;
     public bool IsEffectShapeTab => selectedKind == TabKind.EffectShape;
     public bool ShowEffectShapeView => IsEffectShapeTab && !isSettingsPageOpen;
     public bool ShowExplorerView => IsExplorerTab && !isSettingsPageOpen;
@@ -1113,6 +1119,7 @@ public class ExplorerViewModel : NotifyBase, IDisposable
             case TabKind.VideoEffect: FxBrowser.Refresh(); break;
             case TabKind.AudioEffect: AudioFx.Reload(); break;
             case TabKind.Text: TextBrowser.Refresh(); break;
+            case TabKind.Progress: Progress.Refresh(); break;
             case TabKind.YmmSettings:
                 if (YmmSettingGroups.Count == 0) LoadYmmSettings();
                 break;
@@ -1144,6 +1151,8 @@ public class ExplorerViewModel : NotifyBase, IDisposable
         Raise(nameof(ShowAudioEffectView));
         Raise(nameof(IsTextTab));
         Raise(nameof(ShowTextView));
+        Raise(nameof(IsProgressTab));
+        Raise(nameof(ShowProgressView));
         Raise(nameof(IsYmmSettingsTab));
         Raise(nameof(ShowYmmSettingsView));
         Raise(nameof(IsMaterialTab));

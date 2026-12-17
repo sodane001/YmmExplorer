@@ -96,10 +96,10 @@ internal static partial class Models3D
         S<ChristmasParameter>(d, (p, c, m) => // クリスマス: 3段玉の雪だるま(帽子・マフラー・鼻)、雪の地面、下がって揺れるオーナメント、降る雪
         {
             float sc = c.F(p.ItemScale) / 100;
-            if (p.Ground) { m.Box(0, m.H / 2 + 10, -300, m.W * 2.4f, 40, 1600, W, .2f); for (int i = 0; i < 8; i++) m.Ball((R(p.Seed, i) - .5f) * m.W * 1.8f, m.H / 2, -900 + R(p.Seed, i, 1) * 900, 200, 60, 150, W); }
-            if (p.Snowman) { float x = (c.F(p.PosX) / 100 - .5f) * m.W, y = m.H / 2; m.Scale(x, y, 0, sc, () => { m.Ball(x, y - 140, 0, 160, W); m.Ball(x, y - 370, 0, 115, W); m.Ball(x, y - 540, 0, 85, W); m.Torus(x, y - 470, 0, 80, 22, m.C(p.ScarfColor)); m.Limb(x + 40, y - 460, 70, x + 70, y - 330, 90, 22, 18, m.C(p.ScarfColor)); foreach (int s in Sides) m.Ball(x + s * 30, y - 560, 72, 11, K); m.Pitch(x, y - 540, 80, MathF.PI / 2, () => m.Lathe(x, 80, m.C(0xFF7043u), 14, y - 540, 0, y - 600)); for (int i = 0; i < 3; i++) m.Ball(x, y - 400 + i * 50, 110, 10, K); m.Cyl(x, y - 640, 0, 60, 90, K); m.Disc(x, y - 595, 0, 95, 95, 12, K); foreach (int s in Sides) m.Limb(x + s * 100, y - 380, 0, x + s * 220, y - 470, 0, 8, 4, m.C(0x5D4037u)); }); }
+            if (p.Ground) { m.Box(0, m.H / 2 + 10, -300, m.W * 2.4f, 40, 1600, m.A(W), .2f); for (int i = 0; i < 8; i++) m.Ball((R(p.Seed, i) - .5f) * m.W * 1.8f, m.H / 2, -900 + R(p.Seed, i, 1) * 900, 200, 60, 150, m.A(W)); }
+            if (p.Snowman) { float x = (c.F(p.PosX) / 100 - .5f) * m.W, y = m.H / 2; m.Scale(x, y, 0, sc, () => { m.Ball(x, y - 140, 0, 160, m.A(W)); m.Ball(x, y - 370, 0, 115, m.A(W)); m.Ball(x, y - 540, 0, 85, m.A(W)); m.Torus(x, y - 470, 0, 80, 22, m.C(p.ScarfColor)); m.Limb(x + 40, y - 460, 70, x + 70, y - 330, 90, 22, 18, m.C(p.ScarfColor)); foreach (int s in Sides) m.Ball(x + s * 30, y - 560, 72, 11, m.A(K)); m.Pitch(x, y - 540, 80, MathF.PI / 2, () => m.Lathe(x, 80, m.C(0xFF7043u), 14, y - 540, 0, y - 600)); for (int i = 0; i < 3; i++) m.Ball(x, y - 400 + i * 50, 110, 10, m.A(K)); m.Cyl(x, y - 640, 0, 60, 90, m.A(K)); m.Disc(x, y - 595, 0, 95, 95, 12, m.A(K)); foreach (int s in Sides) m.Limb(x + s * 100, y - 380, 0, x + s * 220, y - 470, 0, 8, 4, m.C(0x5D4037u)); }); }
             if (p.Ornaments) for (int i = 0; i < Math.Min((int)c.F(p.OrnamentCount), 14); i++) { float x = ((i + .5f) / c.F(p.OrnamentCount) - .5f) * m.W * .9f, len = 120 + 160 * R(p.Seed, i, 2), sw = MathF.Sin(m.Now * 1.5f + i) * .12f; m.Turn(x, -m.H / 2, sw, () => { m.Limb(x, -m.H / 2, 0, x, -m.H / 2 + len, 0, 1.5f, 1.5f, m.C(0xFFD54Fu)); m.Cyl(x, -m.H / 2 + len + 8, 0, 12, 18, m.C(0xFFD54Fu)); m.Ball(x, -m.H / 2 + len + 60, 0, 50, Pal(m, i)); m.Ball(x - 18, -m.H / 2 + len + 40, 40, 10, m.C(0xFFFFFFu, .7f)); }); }
-            if (p.Snow) Low(m, () => { for (int i = 0; i < Math.Min((int)c.F(p.SnowCount), 200); i++) { float y = -m.H / 2 + Cyc(m.Now * 90 * (.6f + .4f * R(p.Seed, i, 5)) + R(p.Seed, i, 3) * m.H, m.H); m.Ball((R(p.Seed, i, 4) - .5f) * m.W * 1.3f + MathF.Sin(m.Now + i) * 30, y, -900 + R(p.Seed, i, 6) * 1100, 6, W); } }, 6);
+            if (p.Snow) Low(m, () => { for (int i = 0; i < Math.Min((int)c.F(p.SnowCount), 200); i++) { float y = -m.H / 2 + Cyc(m.Now * 90 * (.6f + .4f * R(p.Seed, i, 5)) + R(p.Seed, i, 3) * m.H, m.H); m.Ball((R(p.Seed, i, 4) - .5f) * m.W * 1.3f + MathF.Sin(m.Now + i) * 30, y, -900 + R(p.Seed, i, 6) * 1100, 6, m.A(W)); } }, 6);
         });
         S<MirrorBallParameter>(d, (p, c, m) => // ミラーボール: 鏡のタイル張りの回る玉と、まわりに散る光の点、舞台を照らす色の光の円すい
         {
@@ -214,10 +214,10 @@ internal static partial class Models3D
             var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); float k = InOutK(m, c, c.F(p.InTime), c.F(p.OutTime)); if (k <= 0) return; UseFont(m, p.Font);
             var ch = p.Choices.Split('\n').Select(s => s.Trim()).Where(s => s.Length > 0).ToList(); if (ch.Count == 0) return; float fs = c.F(p.FontSize), rh = fs * 1.6f, mw = ch.Max(s => s.Length) * fs + fs * 2.4f;
             float w = p.Horizontal ? mw * ch.Count : mw, h = p.Horizontal ? rh + 40 : rh * ch.Count + 40; int sel = Math.Clamp((int)c.F(p.Selected) - 1, 0, ch.Count - 1); bool dec = c.F(p.DecideTime) > 0 && m.Now > c.F(p.DecideTime);
-            var bg = p.Style switch { GameWindowStyle.Rpg => m.C(0x0D1B4Cu, .92f), GameWindowStyle.Retro => m.C(0x000000u), GameWindowStyle.Soft => m.C(0xFFF8F0u, .95f), _ => m.C(0x1C1F26u, .9f) }; var tc = p.Style == GameWindowStyle.Soft ? m.C(0x4E342Eu) : W;
+            var bg = p.Style switch { GameWindowStyle.Rpg => m.C(0x0D1B4Cu, .92f), GameWindowStyle.Retro => m.C(0x000000u), GameWindowStyle.Soft => m.C(0xFFF8F0u, .95f), _ => m.C(0x1C1F26u, .9f) }; var tc = p.Style == GameWindowStyle.Soft ? m.C(0x4E342Eu) : m.A(W);
             m.Scale(o.X, o.Y, 0, k, () =>
             {
-                m.Box(o.X, o.Y, -10, w, h, 30, bg, p.Style == GameWindowStyle.Soft ? .3f : .08f); RectBars(m, o.X, o.Y, 8, w - 14, h - 14, 6, p.Style == GameWindowStyle.Retro ? W : m.C(p.Accent));
+                m.Box(o.X, o.Y, -10, w, h, 30, bg, p.Style == GameWindowStyle.Soft ? .3f : .08f); RectBars(m, o.X, o.Y, 8, w - 14, h - 14, 6, p.Style == GameWindowStyle.Retro ? m.A(W) : m.C(p.Accent));
                 for (int i = 0; i < ch.Count; i++) { float x = p.Horizontal ? o.X - w / 2 + mw * (i + .5f) : o.X + fs * .5f, y = p.Horizontal ? o.Y : o.Y - h / 2 + 20 + rh * (i + .5f); bool on = i == sel; if (on) { m.Box(x - (p.Horizontal ? 0 : fs * .5f), y, 4, mw - 20, rh * .9f, 10, m.C(p.Accent, dec && MathF.Sin(m.Now * 30) > 0 ? .6f : .25f), .3f); float cx = x - (p.Horizontal ? mw / 2 - fs * .6f : mw / 2 - fs * .2f) + MathF.Sin(m.Now * 8) * 6; m.Slab(10, 14, m.C(p.Accent), cx - fs * .3f, y - fs * .3f, cx + fs * .2f, y, cx - fs * .3f, y + fs * .3f); } m.Text(ch[i], fs, x, y, 18, 3, on ? m.C(p.Accent) : tc); }
             });
         });
@@ -225,11 +225,11 @@ internal static partial class Models3D
         {
             float k = InOutK(m, c, c.F(p.InTime), c.F(p.OutTime)); if (k <= 0) return; UseFont(m, p.Font);
             float bh = c.F(p.BoxHeight), mg = c.F(p.Margin), by = (c.F(p.BottomY) / 100 - .5f) * m.H - bh / 2, w = m.W - mg * 2; string s = TextKit.Lines(p.Text); int typed = c.F(p.TypeSpeed) > 0 ? (int)(m.Now * c.F(p.TypeSpeed)) : s.Length;
-            var bg = p.Style switch { GameWindowStyle.Rpg => m.C(0x0D1B4Cu, .9f), GameWindowStyle.Retro => m.C(0x000000u), GameWindowStyle.Soft => m.C(0xFFF8F0u, .95f), _ => m.C(0x15171Eu, .85f) }; var tc = p.Style == GameWindowStyle.Soft ? m.C(0x4E342Eu) : W;
+            var bg = p.Style switch { GameWindowStyle.Rpg => m.C(0x0D1B4Cu, .9f), GameWindowStyle.Retro => m.C(0x000000u), GameWindowStyle.Soft => m.C(0xFFF8F0u, .95f), _ => m.C(0x15171Eu, .85f) }; var tc = p.Style == GameWindowStyle.Soft ? m.C(0x4E342Eu) : m.A(W);
             m.Move(0, (1 - k) * 200, () =>
             {
-                m.Box(0, by, -10, w, bh, 30, bg, p.Style == GameWindowStyle.Soft ? .25f : .06f); if (p.Style != GameWindowStyle.Modern) RectBars(m, 0, by, 8, w - 14, bh - 14, 5, p.Style == GameWindowStyle.Soft ? m.C(p.Accent) : W); else m.Box(0, by - bh / 2 + 4, 8, w, 8, 10, m.C(p.Accent), .3f);
-                if (!string.IsNullOrEmpty(p.Speaker)) { float nw = p.Speaker.Length * c.F(p.NameSize) + 60; m.Box(-w / 2 + nw / 2 + 30, by - bh / 2 - c.F(p.NameSize) * .4f, 10, nw, c.F(p.NameSize) * 1.5f, 30, m.C(p.Accent), .3f); m.Text(p.Speaker, c.F(p.NameSize), -w / 2 + nw / 2 + 30, by - bh / 2 - c.F(p.NameSize) * .4f, 26, 3, W); }
+                m.Box(0, by, -10, w, bh, 30, bg, p.Style == GameWindowStyle.Soft ? .25f : .06f); if (p.Style != GameWindowStyle.Modern) RectBars(m, 0, by, 8, w - 14, bh - 14, 5, p.Style == GameWindowStyle.Soft ? m.C(p.Accent) : m.A(W)); else m.Box(0, by - bh / 2 + 4, 8, w, 8, 10, m.C(p.Accent), .3f);
+                if (!string.IsNullOrEmpty(p.Speaker)) { float nw = p.Speaker.Length * c.F(p.NameSize) + 60; m.Box(-w / 2 + nw / 2 + 30, by - bh / 2 - c.F(p.NameSize) * .4f, 10, nw, c.F(p.NameSize) * 1.5f, 30, m.C(p.Accent), .3f); m.Text(p.Speaker, c.F(p.NameSize), -w / 2 + nw / 2 + 30, by - bh / 2 - c.F(p.NameSize) * .4f, 26, 3, m.A(W)); }
                 m.Text(s[..Math.Min(typed, s.Length)], c.F(p.FontSize), 0, by + 10, 10, 3, tc, w - 120);
                 if (p.NextMark && typed >= s.Length) { float y = by + bh / 2 - 40 + MathF.Abs(MathF.Sin(m.Now * 4)) * -12; m.Slab(10, 16, m.C(p.Accent), w / 2 - 70, y - 14, w / 2 - 40, y - 14, w / 2 - 55, y + 10); }
             });
@@ -242,7 +242,7 @@ internal static partial class Models3D
             m.Turn(0, y, c.F(p.Angle) * MathF.PI / 180, () =>
             {
                 m.Box(-m.W * (1 - k), y, 0, m.W * 1.4f, bh, 50, m.C(p.BandColor), .05f); foreach (int s in Sides) m.Box(-m.W * (1 - k), y + s * (bh / 2 + 10), 0, m.W * 1.4f, 8, 50, m.C(p.TextColor, .8f), .2f);
-                m.Text(p.Title, fs, m.W * (1 - k), y + 10, 30, fs * .2f, m.C(p.TextColor), 0, K, 6);
+                m.Text(p.Title, fs, m.W * (1 - k), y + 10, 30, fs * .2f, m.C(p.TextColor), 0, m.A(K), 6);
                 m.Text(p.SubTitle, fs * .35f, m.W * (1 - k) - fs * 1.5f, y - bh / 2 + fs * .25f, 30, 6, m.C(p.TextColor));
             });
         });
@@ -262,12 +262,12 @@ internal static partial class Models3D
                     {
                         case AchievementIcon.Star: m.Slab(10, 30, ac, StarPts(ix, y, h * .38f, 5, .45f, 0)); break;
                         case AchievementIcon.Medal: m.Disc(ix, y, 20, h * .32f, h * .32f, 16, ac, .5f); break;
-                        case AchievementIcon.Check: m.Disc(ix, y, 20, h * .34f, h * .34f, 16, m.C(0x4CAF50u), .5f); m.Tube(new List<Vector3> { V3(ix - h * .15f, y, 32), V3(ix - h * .03f, y + h * .12f, 32), V3(ix + h * .17f, y - h * .13f, 32) }, 6, W); break;
+                        case AchievementIcon.Check: m.Disc(ix, y, 20, h * .34f, h * .34f, 16, m.C(0x4CAF50u), .5f); m.Tube(new List<Vector3> { V3(ix - h * .15f, y, 32), V3(ix - h * .03f, y + h * .12f, 32), V3(ix + h * .17f, y - h * .13f, 32) }, 6, m.A(W)); break;
                         case AchievementIcon.Crown: m.Slab(10, 30, ac, ix - h * .3f, y + h * .2f, ix - h * .33f, y - h * .2f, ix - h * .15f, y, ix, y - h * .28f, ix + h * .15f, y, ix + h * .33f, y - h * .2f, ix + h * .3f, y + h * .2f); break;
                         default: m.Lathe(ix, 20, ac, h * .28f, y - h * .3f, h * .22f, y, h * .05f, y + h * .1f, h * .05f, y + h * .2f, h * .18f, y + h * .25f, h * .18f, y + h * .32f); foreach (int s in Sides) m.Torus(ix + s * h * .28f, y - h * .15f, 20, h * .09f, 4, ac); break;
                     }
                 });
-                m.Text(p.Title, h * .2f, x + h * .4f, y - h * .2f, 20, 3, ac, w - h * 1.4f); m.Text(p.Detail, h * .26f, x + h * .4f, y + h * .15f, 20, 3, W, w - h * 1.4f);
+                m.Text(p.Title, h * .2f, x + h * .4f, y - h * .2f, 20, 3, ac, w - h * 1.4f); m.Text(p.Detail, h * .26f, x + h * .4f, y + h * .15f, 20, 3, m.A(W), w - h * 1.4f);
             });
         });
         S<InputDisplayParameter>(d, (p, c, m) => // 入力表示: コントローラー・キー・矢印キー・マウスの立体の部品、押されたボタンは沈んで光る
@@ -275,7 +275,7 @@ internal static partial class Models3D
             var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); float s = c.F(p.Size) / 100; var bc = m.C(p.BaseColor, c.F(p.Opacity) / 100); var pc = m.C(p.PressColor);
             var pressed = new HashSet<string>(); if (p.Auto) { string[] seq = { "A", "→", "B", "↑", "←" }; pressed.Add(seq[(int)(m.Now * 2) % seq.Length]); }
             else { string cur = ""; foreach (var line in p.Pressed.Split('\n')) { var kv = line.Split(':'); if (kv.Length == 2 && F(kv[0], 1e9f) <= m.Now) cur = kv[1]; } foreach (var k2 in cur.Split(',')) if (k2.Trim().Length > 0) pressed.Add(k2.Trim()); }
-            void Key(string name, float x, float y, float w, float h, bool round = false) { bool on = pressed.Contains(name); float z = on ? -6 : 6; if (round) m.Disc(o.X + x * s, o.Y + y * s, z, w * s / 2, w * s / 2, 20 * s, on ? pc : m.C(0x4A4F5Cu), .5f); else m.Box(o.X + x * s, o.Y + y * s, z, w * s, h * s, 24 * s, on ? pc : m.C(0x4A4F5Cu), .25f); m.Text(name, MathF.Min(w, h) * .5f * s, o.X + x * s, o.Y + y * s, z + 14 * s, 2, W); }
+            void Key(string name, float x, float y, float w, float h, bool round = false) { bool on = pressed.Contains(name); float z = on ? -6 : 6; if (round) m.Disc(o.X + x * s, o.Y + y * s, z, w * s / 2, w * s / 2, 20 * s, on ? pc : m.C(0x4A4F5Cu), .5f); else m.Box(o.X + x * s, o.Y + y * s, z, w * s, h * s, 24 * s, on ? pc : m.C(0x4A4F5Cu), .25f); m.Text(name, MathF.Min(w, h) * .5f * s, o.X + x * s, o.Y + y * s, z + 14 * s, 2, m.A(W)); }
             switch (p.Device)
             {
                 case InputDevice.Keys: m.Box(o.X, o.Y, -20, 520 * s, 200 * s, 20 * s, bc, .15f); string[] ks = { "Z", "X", "C", "V" }; for (int i = 0; i < 4; i++) Key(ks[i], -180 + i * 120, 0, 100, 100); break;
@@ -306,10 +306,10 @@ internal static partial class Models3D
             m.Scale(o.X, o.Y, 0, sc, () =>
             {
                 string lab = done ? p.DoneLabel : p.Label; float w = lab.Length * 52 + 120;
-                m.Box(o.X, o.Y, -press * 14, w, 100, 40, done ? m.C(p.DoneColor) : m.C(p.ButtonColor), .4f); m.Text(lab, 50, o.X, o.Y, 22 - press * 14, 3, W);
-                if (p.ShowLike) { float lx = o.X - w / 2 - 110; m.Disc(lx, o.Y, 0, 50, 50, 30, done ? m.C(0x42A5F5u) : m.C(0x3A3F4Au), .5f); m.Text("👍", 50, lx, o.Y, 18, 2, W); }
+                m.Box(o.X, o.Y, -press * 14, w, 100, 40, done ? m.C(p.DoneColor) : m.C(p.ButtonColor), .4f); m.Text(lab, 50, o.X, o.Y, 22 - press * 14, 3, m.A(W));
+                if (p.ShowLike) { float lx = o.X - w / 2 - 110; m.Disc(lx, o.Y, 0, 50, 50, 30, done ? m.C(0x42A5F5u) : m.C(0x3A3F4Au), .5f); m.Text("👍", 50, lx, o.Y, 18, 2, m.A(W)); }
                 if (p.ShowBell) { float bx = o.X + w / 2 + 110, sw = done ? MathF.Sin(m.Now * 20) * .3f * MathF.Max(0, 1 - (m.Now - ct)) : 0; m.Turn(bx, o.Y - 40, sw, () => { m.Lathe(bx, 0, done ? m.C(0xFFD54Fu) : m.C(0xB0BEC5u), 10, o.Y - 45, 30, o.Y - 20, 40, o.Y + 25, 45, o.Y + 30); m.Ball(bx, o.Y + 38, 0, 10, done ? m.C(0xFFD54Fu) : m.C(0xB0BEC5u)); }); }
-                if (p.ShowCursor && m.Now < ct + .6f) { float k = Ease(Math.Clamp(m.Now / MathF.Max(.1f, ct), 0, 1)); float cx = o.X + 300 * (1 - k) + 40, cy = o.Y + 250 * (1 - k) + 20; m.Slab(60, 16, W, cx, cy, cx, cy + 70, cx + 18, cy + 55, cx + 32, cy + 82, cx + 44, cy + 76, cx + 30, cy + 50, cx + 52, cy + 48); }
+                if (p.ShowCursor && m.Now < ct + .6f) { float k = Ease(Math.Clamp(m.Now / MathF.Max(.1f, ct), 0, 1)); float cx = o.X + 300 * (1 - k) + 40, cy = o.Y + 250 * (1 - k) + 20; m.Slab(60, 16, m.A(W), cx, cy, cx, cy + 70, cx + 18, cy + 55, cx + 32, cy + 82, cx + 44, cy + 76, cx + 30, cy + 50, cx + 52, cy + 48); }
             });
         });
         S<CommentFlowParameter>(d, (p, c, m) => // コメントが流れる: 画面の奥行きの中を右から左へ流れる、ふち取りのある厚い文字
@@ -325,7 +325,7 @@ internal static partial class Models3D
         });
         S<PhoneNotifyParameter>(d, (p, c, m) => // 通知バナー・スマホ: 上から下りる角丸の通知の板/スマホ本体と、順に出るチャットの吹き出し
         {
-            var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); float sc = c.F(p.Scale) / 100; var bg = p.Dark ? m.C(0x1C1C1Eu, .95f) : m.C(0xF7F7F9u, .95f); var tc = p.Dark ? W : m.C(0x111111u);
+            var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); float sc = c.F(p.Scale) / 100; var bg = p.Dark ? m.C(0x1C1C1Eu, .95f) : m.C(0xF7F7F9u, .95f); var tc = p.Dark ? m.A(W) : m.C(0x111111u);
             if (p.Kind == PhoneNotifyKind.Banner)
             {
                 float k = Ease(Math.Clamp(m.Now / .4f, 0, 1)), w = 900 * sc, h = 190 * sc, y = o.Y + h / 2 - (1 - k) * (h + 200);
@@ -335,8 +335,8 @@ internal static partial class Models3D
             }
             var msgs = p.Chat.Split('\n').Where(s => s.Trim().Length > 0).ToList(); float iv = MathF.Max(.2f, c.F(p.ChatInterval)); int shown = Math.Min(msgs.Count, (int)(m.Now / iv) + 1);
             float pw = 520 * sc, ph = 1000 * sc, cx = p.Kind == PhoneNotifyKind.Phone ? 0 : o.X, cy = 0;
-            if (p.Kind == PhoneNotifyKind.Phone) { m.Box(cx, cy, -30, pw + 40, ph + 40, 50, m.C(0x111111u), .2f); m.Box(cx, cy, 0, pw, ph, 8, bg, .1f); m.Box(cx, cy - ph / 2 + 60 * sc, 8, pw, 100 * sc, 10, m.C(p.Accent), .05f); m.Text(p.Sender, 38 * sc, cx, cy - ph / 2 + 60 * sc, 16, 2, W); }
-            for (int i = 0; i < shown; i++) { string s = msgs[i].Trim(); bool me = s.StartsWith(">"); if (me) s = s[1..]; float y = cy - ph / 2 + 170 * sc + i * 110 * sc, w = s.Length * 36 * sc + 60 * sc, x = cx + (me ? pw / 2 - w / 2 - 30 * sc : -pw / 2 + w / 2 + 30 * sc), pop = Ease(Math.Clamp((m.Now - i * iv) / .25f, 0, 1)); m.Scale(x, y, 0, pop, () => { m.Box(x, y, 14, w, 80 * sc, 20, me ? m.C(p.Accent) : m.C(0xE5E5EAu), .45f); m.Text(s, 34 * sc, x, y, 26, 2, me ? W : m.C(0x111111u), w); }); }
+            if (p.Kind == PhoneNotifyKind.Phone) { m.Box(cx, cy, -30, pw + 40, ph + 40, 50, m.C(0x111111u), .2f); m.Box(cx, cy, 0, pw, ph, 8, bg, .1f); m.Box(cx, cy - ph / 2 + 60 * sc, 8, pw, 100 * sc, 10, m.C(p.Accent), .05f); m.Text(p.Sender, 38 * sc, cx, cy - ph / 2 + 60 * sc, 16, 2, m.A(W)); }
+            for (int i = 0; i < shown; i++) { string s = msgs[i].Trim(); bool me = s.StartsWith(">"); if (me) s = s[1..]; float y = cy - ph / 2 + 170 * sc + i * 110 * sc, w = s.Length * 36 * sc + 60 * sc, x = cx + (me ? pw / 2 - w / 2 - 30 * sc : -pw / 2 + w / 2 + 30 * sc), pop = Ease(Math.Clamp((m.Now - i * iv) / .25f, 0, 1)); m.Scale(x, y, 0, pop, () => { m.Box(x, y, 14, w, 80 * sc, 20, me ? m.C(p.Accent) : m.C(0xE5E5EAu), .45f); m.Text(s, 34 * sc, x, y, 26, 2, me ? m.A(W) : m.C(0x111111u), w); }); }
             if (p.Typing && shown < msgs.Count) { float y = cy - ph / 2 + 170 * sc + shown * 110 * sc; for (int i = 0; i < 3; i++) m.Ball(cx - pw / 2 + 60 * sc + i * 30 * sc, y - MathF.Max(0, MathF.Sin(m.Now * 8 - i)) * 10, 20, 10 * sc, m.C(0x8E8E93u)); }
         });
         S<MangaMarkParameter>(d, (p, c, m) => // 漫符: 汗のしずく・怒りマーク・はてな・びっくり・ハート・ため息・音符・電球など、厚い立体の印

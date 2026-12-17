@@ -773,7 +773,8 @@ public sealed class TsukkomiHandParameter : QuickShapeParameter
         var o = P0(c);
         float p = Intro(c, 0f, 0.18f);
         float back = MathF.Max(0f, Intro(c, 0.6f, 0.3f));
-        float x = o.X - 900f * u * (1f - DrawKit.EaseOut(p)) - back * 900f * u;
+        if (back >= 1f) return;   // 引っこんだ後は描かない(前は手の先が画面の左はしに残り続けた)
+        float x = o.X - 900f * u * (1f - DrawKit.EaseOut(p)) - back * MathF.Max(900f * u, o.X + 260f * u);
         var hand = new Vector2(x, o.Y);
         Box(dc, b, hand.X - 600f * u, hand.Y - 50f * u, hand.X - 120f * u, hand.Y + 50f * u, Rgb(1, 1, 1, a));
         Ln(dc, b, new Vector2(hand.X - 600f * u, hand.Y - 50f * u), new Vector2(hand.X - 120f * u, hand.Y - 50f * u), Rgb(0, 0, 0, a), 5f * u);

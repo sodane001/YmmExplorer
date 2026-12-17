@@ -21,7 +21,22 @@ public static class ProjectSnapshot
     const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
     // ---- シーンを探す(いま開いているタイムラインを含む一覧を、シーンの一覧とみなす)
+    // 少しの間だけ覚えておく(まとめて実行する時に、何百回も探さないように)
+    static List<object>? cachedScenes;
+    static object? cachedOwner, cachedTimeline;
+    static long cachedAt;
+
     public static List<object> FindScenes(out object? owner)
+    {
+        var cur = Ymm.Timeline();
+        if (cachedScenes != null && ReferenceEquals(cur, cachedTimeline) && Environment.TickCount64 - cachedAt < 1500)
+        { owner = cachedOwner; return new List<object>(cachedScenes); }
+        var found = FindScenesCore(out owner);
+        cachedScenes = found; cachedOwner = owner; cachedTimeline = cur; cachedAt = Environment.TickCount64;
+        return new List<object>(found);
+    }
+
+    static List<object> FindScenesCore(out object? owner)
     {
         owner = null;
         var main = Ymm.MainViewModel();
@@ -135,6 +150,26 @@ public static class ProjectSnapshot
         return false;
     }
 
+    /// <summary>
+    /// 再生位置を動かして、プレビューも描き直す(CurrentFrame を書くだけでは、プレビューの絵が変わらない)。
+    /// YMM4 の MainViewModel の SeekPreviewAsync(int)・RefreshPreviewAsync() があれば使う
+    /// </summary>
+    public static async Task SeekAsync(object timeline, int frame)
+    {
+        SetFrame(timeline, frame);
+        try
+        {
+            var vm = Ymm.MainViewModel();
+            if (vm == null) return;
+            const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var seek = vm.GetType().GetMethods(bf).FirstOrDefault(m => m.Name == "SeekPreviewAsync" && m.GetParameters() is { Length: 1 } ps && ps[0].ParameterType == typeof(int));
+            if (seek?.Invoke(vm, new object[] { frame }) is Task t1) await t1;
+            var refresh = vm.GetType().GetMethods(bf).FirstOrDefault(m => m.Name == "RefreshPreviewAsync" && m.GetParameters().Length == 0);
+            if (refresh?.Invoke(vm, null) is Task t2) await t2;
+        }
+        catch { }
+    }
+
     public static void SetFrame(object timeline, int frame)
     {
         try
@@ -167,7 +202,7 @@ public static class ProjectSnapshot
     static string Fmt(double d) => d.ToString("0.##", CultureInfo.InvariantCulture);
     static string Clock(double secs) { var t = TimeSpan.FromSeconds(Math.Max(0, secs)); return t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss\.ff") : t.ToString(@"m\:ss\.ff"); }
 
-    static string KindName(object item)
+    public static string KindName(object item)
     {
         var n = item.GetType().Name;
         if (n.EndsWith("Item", StringComparison.Ordinal)) n = n.Substring(0, n.Length - 4);
@@ -248,6 +283,9 @@ public static class ProjectSnapshot
         var sb = new StringBuilder();
         sb.AppendLine($"## シーン{index + 1}「{SceneName(scene, index)}」" + (IsCurrent(scene) ? "(いま開いているシーン)" : ""));
         sb.AppendLine($"大きさ {w}×{h} / {Fmt(fps)} fps" + (hz > 0 ? $" / 音声 {hz} Hz" : "") + $" / 長さ {Clock(length / fps)}({length} フレーム) / アイテム {items.Count} 個 / 使っているレイヤー {(layers == 0 ? "なし" : $"00〜{layers - 1:00}")}");
+        if (w > 0 && h > 0)
+            sb.AppendLine($"画面の目安(この大きさの px): 端は X ±{w / 2}・Y ±{h / 2}(中心が 0,0)。余白を入れて文字を置ける範囲は X ±{w * 0.45:0}・Y ±{h * 0.45:0}。" +
+                          $"文字の大きさ[FontSize]は 字幕・本文 {h * 0.055:0}〜{h * 0.07:0}・強調 {h * 0.08:0}〜{h * 0.1:0}・タイトル {h * 0.11:0}〜{h * 0.15:0}(「大きく」はタイトルぐらい)");
         sb.AppendLine("書式: #番号 [レイヤー番号(00から)] 開始〜終了(開始フレーム+長さ) 種類 内容 | 主な値 | エフェクト" + (detailed ? "\n  └ 項目: 日本語名[英語名]=値 …(アニメーションは [キーごとの値](動き方))\n  └ fx番号/afx番号 エフェクト名: 項目…" : ""));
         var sorted = items.OrderBy(i => ToInt(Ymm.Get(i, "Frame"))).ThenBy(i => ToInt(Ymm.Get(i, "Layer"))).ToList();
         foreach (var it in sorted.Take(maxItems))
@@ -899,6 +937,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
 
     /// <summary>指示された操作は、OK を押さずにすぐ実行する(変更ログから元に戻せます)</summary>
     public bool AutoRunCommands { get => settings.AiAutoRunCommands; set { settings.AiAutoRunCommands = value; settings.Save(); Raise(nameof(AutoRunCommands)); } }
+    public bool SelfReview { get => settings.AiSelfReview; set { settings.AiSelfReview = value; settings.Save(); Raise(nameof(SelfReview)); } }
     /// <summary>YMM4専用ストレージの中身(すべてのファイルの一覧)を AI に見せ、読みたいファイルを読ませる</summary>
     public bool ShareStorage { get => settings.AiShareStorage; set { settings.AiShareStorage = value; settings.Save(); Raise(nameof(ShareStorage)); } }
     /// <summary>「〜して」を指示として扱う</summary>
@@ -909,6 +948,9 @@ public sealed class AiEditVm : NotifyBase, IDisposable
         "して", "作って", "つくって", "追加", "加えて", "付けて", "つけて", "動かして", "移動", "配置", "置いて", "変えて", "変更", "消して", "削除",
         "入れて", "揃えて", "そろえて", "伸ばして", "縮めて", "広げて", "合わせて", "ずらして", "並べて", "かけて", "フェード", "アニメーション", "にする", "にして",
         "やって", "お願い", "直して", "複製", "コピーして", "下さい", "ください",
+        "敷いて", "しいて", "引いて", "描いて", "出して", "表示して", "乗せて", "のせて", "重ねて", "貼って", "増やして", "減らして", "作成", "生成", "調整", "設定して", "仕上げて", "整理して",
+        "大きく", "小さく", "明るく", "暗く", "速く", "遅く", "早く", "長く", "短く", "太く", "細く", "濃く", "薄く", "目立た", "強調", "統一", "整え",
+        "見やすく", "派手に", "地味に", "遅らせ", "早め", "ずらす", "右へ", "左へ", "上へ", "下へ", "全部", "すべての", "まとめて",
     };
     static readonly string[] QuestionWords = { "教えて", "どう", "どこ", "なぜ", "何が", "何を", "？", "?", "アドバイス", "改善点", "チェック", "意見", "ありますか", "でしょうか", "かな" };
 
@@ -917,8 +959,12 @@ public sealed class AiEditVm : NotifyBase, IDisposable
     {
         var t = text.Trim();
         if (t.StartsWith("!") || t.StartsWith("！")) return true;      // 先頭に ! を付けると、必ず指示
-        if (QuestionWords.Any(w => t.Contains(w))) return false;
-        return CommandWords.Any(w => t.Contains(w));
+        // 「」『』"" の中(出したい文字など)は、質問か指示かの判断に使わない(「聴きどころ」の「どこ」で質問と思わないように)
+        var bare = System.Text.RegularExpressions.Regex.Replace(t, "「[^」]*」|『[^』]*』|“[^”]*”|\"[^\"]*\"", "□");
+        bool question = QuestionWords.Where(w => w != "かな").Any(w => bare.Contains(w))
+                        || System.Text.RegularExpressions.Regex.IsMatch(bare, "かな[。．.！!？?\\s]*$");
+        if (question) return false;
+        return CommandWords.Any(w => bare.Contains(w));
     }
     ICommand? proposeFromChatCommand;
     public ICommand ProposeFromChatCommand => proposeFromChatCommand ??= new RelayCommand(async _ =>
@@ -992,12 +1038,8 @@ public sealed class AiEditVm : NotifyBase, IDisposable
         int ok = 0, ng = 0;
         try
         {
-            for (int i = 0; i < list.Count; i++)
-            {
-                Status = $"まとめて実行しています…({i + 1}/{list.Count})";
-                await ApproveAsync(list[i]);
-                if (list[i].State == "done") ok++; else ng++;
-            }
+            ok = await RunBatchAsync(list, "まとめて実行しています");
+            ng = list.Count - ok;
             Status = $"まとめて実行しました: 成功 {ok} 件" + (ng > 0 ? $"・できなかった {ng} 件(理由は各提案に出ています)" : "");
         }
         finally { runningAll = false; CommandManager.InvalidateRequerySuggested(); }
@@ -1080,6 +1122,24 @@ public sealed class AiEditVm : NotifyBase, IDisposable
             var files = new List<AiFilePart>(previewFiles);
             if (context.Length > 0) turnText.AppendLine("# いまのプロジェクト\n" + context + "\n");
             var sentFiles = Attachments.ToList();
+            // 「この曲を聞いて〜」: 添付が無ければ、タイムラインの曲(選択中の音声、無ければいちばん長い音声)を聞かせる
+            string? songPath = null; double songOffset = 0; AiFilePart? songPart = null;
+            bool songTurn = LooksLikeSongRequest(question);
+            if (songTurn) songPath = sentFiles.FirstOrDefault(f => AiMedia.IsAudio(f.Path) || AiMedia.IsVideo(f.Path))?.Path;
+            if (songTurn && songPath == null)
+            {
+                var song = FindSongOnTimeline();
+                if (song != null)
+                {
+                    songPath = song.Value.path; songOffset = song.Value.offset;
+                    sentFiles.Add(new AiAttachment { Path = song.Value.path });
+                    turnText.AppendLine($"# 曲の位置\n「{Path.GetFileName(song.Value.path)}」はタイムラインの {song.Value.id}(L{song.Value.layer:00})にあり、曲の0秒 = タイムラインの {song.Value.offset:0.###} 秒です。「曲の最初」「イントロ」などは、この秒を基準にしてください(「曲の最初に作る」= 曲が始まるこの秒から置く。曲より前には置かない)。\n");
+                }
+                else if (sentFiles.Count == 0)
+                    turnText.AppendLine("# 曲\n(タイムラインにも添付にも、曲が見つかりませんでした。曲が無いと作れない時は、曲を添付するかタイムラインに置くよう、ymm-question で頼んでください)\n");
+                if (ProviderId is not ("gemini" or "openai"))
+                    turnText.AppendLine($"(注意: {Provider.Name} は音を直接聞けません。音の大きさの情報だけで判断するか、Gemini を使うよう伝えてください)\n");
+            }
             if (sentFiles.Count > 0)
             {
                 Status = "添付したファイルを読み込んでいます…";
@@ -1098,9 +1158,48 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                             turnText.AppendLine(r.Text.ToString());
                             images.AddRange(r.Images);
                             files.AddRange(r.Files);
+                            if (songPath != null && string.Equals(path, songPath, StringComparison.OrdinalIgnoreCase)) songPart = r.Files.FirstOrDefault();
                         }
                         else turnText.AppendLine(await PdfPartAsync(path, name, images, files, maxSide));
                     }
+                }
+                // 曲の依頼: 歌詞だけを時間つきで書き起こしてもらい、音の区切りに合わせて直してから、タイムラインの秒にして渡す
+                if (songTurn && songPath != null)
+                {
+                    AiActions.AutoLyrics = null;
+                    // 曲の分析(拍の速さ・盛り上がり)。文字PV の演出(サビ・拍に合わせた動き)に使う
+                    AiMedia.SongAnalysis? songAn = null;
+                    try { Status = "曲の拍と盛り上がりを調べています…"; songAn = await AiMedia.AnalyzeSongAsync(songPath, cts.Token); }
+                    catch (OperationCanceledException) { throw; }
+                    catch { }
+                    AiActions.Song = new AiActions.SongContext(songPath, songOffset, songAn);
+                    if (songAn != null)
+                    {
+                        turnText.AppendLine($"# 曲の分析\n長さ {songAn.Duration:0.0} 秒" + (songAn.Bpm > 0 ? $"・テンポ 約 {songAn.Bpm:0} BPM(1拍 {songAn.Beat:0.00} 秒)" : ""));
+                        var parts = new List<string>();
+                        for (double t = 0; t < songAn.Duration; t += 5) parts.Add($"{t + songOffset:0}秒:{songAn.LoudAt(t, Math.Min(songAn.Duration, t + 5)):0}dB");
+                        turnText.AppendLine("5秒ごとの音の大きさ(タイムラインの秒。大きい所ほど盛り上がり): " + string.Join(" ", parts) + "\n");
+                    }
+                    try
+                    {
+                        var lyr = await TranscribeLyricsAsync(songPath, songPart, key, question, cts.Token);
+                        if (lyr.Count > 0)
+                        {
+                            AiActions.AutoLyrics = lyr.Select(l => (l.s + songOffset, l.e + songOffset, l.t)).ToList();
+                            turnText.AppendLine("# 歌詞の書き起こし(タイムラインの秒。音の区切りに合わせて補正済み)");
+                            for (int li = 0; li < AiActions.AutoLyrics.Count; li++)
+                            {
+                                var l = AiActions.AutoLyrics[li];
+                                turnText.AppendLine($"{li + 1}. {l.start:0.00}〜{l.end:0.00} {l.text}");
+                            }
+                            turnText.AppendLine("文字PV(リリックビデオ・MV)を作る時は {\"op\":\"pv\",\"style\":…,\"lines\":\"auto\",\"title\":…,\"chorus\":[…]} の1行で作ってください(背景・演出・サビの強調まで自動で高品質に作られます)。" +
+                                                "歌詞の行は上から 1,2,3… と数え、サビ(くり返す・盛り上がる行)の番号を chorus に書いてください。" +
+                                                "字幕だけを足す時は {\"op\":\"lyrics\",\"lines\":\"auto\",…}。どちらも時間は自分で書かないでください。\n");
+                            attached += (attached.Length > 0 ? "・" : "") + $"歌詞の書き起こし {lyr.Count} 行";
+                        }
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception ex) { turnText.AppendLine("(歌詞の書き起こしができませんでした: " + ex.Message + ")"); }
                 }
                 attached = attached.Length > 0 ? attached + "・" + fnote : fnote;
                 attached += ":" + string.Join("、", sentFiles.Take(8).Select(a => a.Name)) + (sentFiles.Count > 8 ? " ほか" : "");
@@ -1111,6 +1210,9 @@ public sealed class AiEditVm : NotifyBase, IDisposable
             if (commandTurn)
                 turnText.AppendLine("\n(これは操作の指示です。アドバイスではなく、指示どおりに YMM4 を操作する内容を、返事の最後に ```ymm-actions のブロックですべて書いてください。" +
                                     "アニメーションなら動き方・始点・終点(必要なら中間点)まで、数値は妥当なものを自分で決めてください。文章は、何をするかを1〜3行で短く。#番号・項目名は「いまのプロジェクト」のものを使ってください。" +
+                                    "指示が短くても、ねらい(見やすくしたい・目立たせたい・テンポを良くしたい など)をくみ取り、そのために要る操作を全部出してください。" +
+                                    "「全部の〜」「〜だけ」「選んだもの」のように複数のアイテムに同じことをする時は、まとめ指定(type:・chara:・selected・layer:・time: など)と相対値(\"*=1.2\" \"+=60\" など)で1行にまとめてください。" +
+                                    (AutoRunCommands ? "新しく作ったアイテムをさらに動かす・変えるなど、実行した結果(新しい #番号)を見てから決める続きの作業がある時は、ymm-actions の後に ```ymm-next``` を書いてください。実行した後のタイムラインが届くので、続きを出せます(4回まで)。" : "") +
                                     "ただし、どのアイテムか分からない・候補が複数ある・やりたいことが2通り以上に取れる時は、操作を書かずに ```ymm-question で質問してください)");
             else if (UseProposals)
                 turnText.AppendLine("\n(操作の提案がオンです。これまでの返事に提案のブロックが無くても、今回の返事では、実行できる変更を必ず最後に ```ymm-actions のブロックで書いてください。#番号・項目名は、上の「いまのプロジェクト」に書いてあるものを使ってください)");
@@ -1129,7 +1231,8 @@ public sealed class AiEditVm : NotifyBase, IDisposable
             }
 
             Status = $"{Provider.Name} に送っています…(画像 {images.Count} 枚" + (files.Count > 0 ? $"・ファイル {files.Count} 個" : "") + ")";
-            var reply = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, SystemPrompt(), turns, cts.Token, web: WebOn && IsLocalStudio);
+            var sys = SystemPrompt();      // 1回の送信の中では同じものを使う(エフェクト・図形の一覧を何度も作らない)
+            var reply = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, turns, cts.Token, web: WebOn && IsLocalStudio);
             var text = string.IsNullOrWhiteSpace(reply) ? "(返事が空でした)" : reply.Trim();
 
             // AI が専用ストレージのファイルを読みたいと言ったら(ymm-read)、読んで続けて送る(3回まで)
@@ -1163,7 +1266,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                 turns.Add(new AiTurn { Role = "assistant", Text = probe.Length > 0 ? probe : "(ファイルを読みます)" });
                 turns.Add(new AiTurn { Role = "user", Text = body + "\n\n上のファイルを読んだうえで、さっきの質問・指示に答えてください。", Images = rimages, Files = rfiles });
                 Status = $"{Provider.Name} に送っています…(読んだファイルと一緒に)";
-                reply = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, SystemPrompt(), turns, cts.Token, web: WebOn && IsLocalStudio);
+                reply = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, turns, cts.Token, web: WebOn && IsLocalStudio);
                 text = string.IsNullOrWhiteSpace(reply) ? "(返事が空でした)" : reply.Trim();
             }
             AiStorage.ExtractReads(ref text);
@@ -1171,6 +1274,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
 
             // 3) 操作の提案を取り出す
             var found = AiActions.Extract(text, out var cleaned, out var perr);
+            cleaned = AiActions.StripNext(cleaned);
             var (question2, options) = ExtractQuestion(ref cleaned);
 
             // 提案がオンなのに、返事に提案のブロックが無かった時: 提案だけを JSON で出してもらう(画像は送り直さない)
@@ -1182,7 +1286,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                     var follow = turns.Select(t => new AiTurn { Role = t.Role, Text = t.Text }).ToList();
                     follow.Add(new AiTurn { Role = "assistant", Text = text });
                     follow.Add(new AiTurn { Role = "user", Text = "いまの返事の内容のうち、YMM4で実行できる変更・配置を、操作の提案の JSON 配列だけで出力してください。文章や説明は書かず、[ で始まり ] で終わる JSON だけにしてください。各要素の形は、システムの指示にある ymm-actions の例と同じです(op・item・prop・value・source・frame・layer・reason など)。実行できるものが無ければ [] を返してください。" });
-                    var j = (await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, SystemPrompt(), follow, cts.Token, json: true)).Trim();
+                    var j = (await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, follow, cts.Token, json: true)).Trim();
                     var wrapped = j.Contains("```") ? j : "```ymm-actions\n" + j + "\n```";
                     var more = AiActions.Extract(wrapped, out _, out var perr2);
                     if (more.Count > 0) { found = more; perr = null; }
@@ -1192,6 +1296,35 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                 catch (Exception ex) { perr = "提案を作ってもらえませんでした: " + ex.Message; }
             }
 
+            // 実行できない提案(無いアイテム・項目・エフェクト・番号など)は、AI にすぐ直してもらう(1回だけ)
+            string repairNote = "";
+            if (found.Count > 0)
+            {
+                var bad = AiActions.CheckAll(found);
+                if (bad.Count > 0)
+                {
+                    Status = $"そのままでは実行できない提案 {bad.Count} 件を、AI に直してもらっています…";
+                    var fixedList = await RepairAsync(turns, text, bad, "あなたが出した操作のうち、次のものは、そのままでは実行できません。", key, sys);
+                    var badSet = new HashSet<AiProposal>(bad.Select(x => x.p));
+                    var next = found.Where(x => !badSet.Contains(x)).ToList();
+                    int fixedCount = 0;
+                    if (fixedList != null)
+                    {
+                        var stillBad = AiActions.CheckAll(next.Concat(fixedList)).Where(x => !AiActions.IsMinorError(x.err)).Select(x => x.p).ToHashSet();
+                        foreach (var f in fixedList) if (!stillBad.Contains(f)) { next.Add(f); fixedCount++; }
+                    }
+                    // 直らなかったもの: 項目名のまちがいだけなら、その項目を飛ばして実行する。ほかは理由を付けて一覧に残す
+                    if (fixedCount == 0 || fixedList == null)
+                        foreach (var (bp, berr) in bad)
+                        {
+                            if (!AiActions.IsMinorError(berr)) { bp.Message = berr; bp.State = "failed"; }
+                            next.Add(bp);
+                        }
+                    repairNote = fixedCount > 0 ? $"\n\n🔧 実行できない提案 {bad.Count} 件を、AI が直しました(直した提案 {fixedCount} 件)" : $"\n\n⚠ 実行できない提案が {bad.Count} 件ありました(理由は「提案」に出ています)";
+                    found = next;
+                }
+            }
+
             if (found.Count > 0)
             {
                 // 新しい提案を一覧の上に(届いた順のまま)
@@ -1199,6 +1332,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                 cleaned += $"\n\n🛠 操作の提案が {found.Count} 件あります →「提案」で確認して、OKしたものだけ実行されます";
                 RaiseCounts();
             }
+            cleaned += repairNote;
             if (perr != null) cleaned += "\n\n⚠ " + perr;
             else if (UseProposals && found.Count == 0 && question2 == null) cleaned += "\n\n(今回の返事には、操作の提案はありませんでした)";
             if (question2 != null)
@@ -1216,16 +1350,74 @@ public sealed class AiEditVm : NotifyBase, IDisposable
             {
                 if (AutoRunCommands)
                 {
-                    // 指示された操作を、そのまま実行する(届いた順に)
-                    int ok = 0;
-                    foreach (var a in found)
+                    // 指示された操作を、そのまま実行する(届いた順に)。できなかったものは、理由を AI に伝えて1回だけ直してもらう
+                    var run = found.Where(a => a.CanRun && a.State != "failed").ToList();
+                    int ok = await RunBatchAsync(run, "指示された操作を実行しています");
+                    var failed = found.Where(a => a.State == "failed").ToList();
+                    if (failed.Count > 0)
                     {
-                        Status = $"指示された操作を実行しています…({ok + 1}/{found.Count})";
-                        await ApproveAsync(a);
-                        if (a.State == "done") ok++;
+                        Status = $"できなかった操作 {failed.Count} 件を、AI に直してもらっています…";
+                        var fixedList = await RepairAsync(turns, text, failed.Select(a => (a, a.Message)).ToList(), "あなたが出した操作を実行したところ、次のものができませんでした。", key, sys);
+                        if (fixedList is { Count: > 0 })
+                        {
+                            var badFix = AiActions.CheckAll(fixedList).Select(x => x.p).ToHashSet();
+                            var retry = fixedList.Where(f => !badFix.Contains(f)).ToList();
+                            for (int k = retry.Count - 1; k >= 0; k--) Proposals.Insert(0, retry[k]);
+                            RaiseCounts();
+                            int ok2 = await RunBatchAsync(retry, "直した操作を実行しています");
+                            if (ok2 > 0) foreach (var a in failed) { a.State = "rejected"; a.Message = ""; }
+                            ok += ok2;
+                            found.AddRange(retry);
+                        }
                     }
-                    var ng = found.Count - ok;
+                    var ng = found.Count(a => a.State == "failed");
                     Messages.Add(new AiMessage { Role = "assistant", Text = $"✓ 指示された操作を {ok} 件実行しました" + (ng > 0 ? $"(できなかったもの {ng} 件は「提案」に理由が出ています)" : "") + "。「変更ログ」から元に戻せます。" });
+                    MessageAdded?.Invoke();
+
+                    // 続きの作業(AI が ymm-next を書いた時): 実行した結果と、実行した後のタイムラインを見せて、続きを出してもらう(4回まで・画像は送り直さない)
+                    var lastReply = text;
+                    var executed = found;
+                    var allRun = new List<AiProposal>(found);
+                    var chain = turns.Select(t => new AiTurn { Role = t.Role, Text = t.Text }).ToList();
+                    for (int step = 1; step <= 4 && AiActions.WantsNext(lastReply); step++)
+                    {
+                        Status = $"実行した結果を AI に見せて、続きを頼んでいます…({step} 回目)";
+                        var res = new StringBuilder("# 実行した結果\n");
+                        foreach (var a in executed.Take(80)) res.AppendLine($"- {a.Title} → {a.StateText}");
+                        if (executed.Count > 80) res.AppendLine($"(ほか {executed.Count - 80} 件)");
+                        res.AppendLine().AppendLine("# いまのプロジェクト(実行した後)").AppendLine(CurrentSceneText());
+                        res.AppendLine("続きの操作を ```ymm-actions で書いてください。新しく作ったアイテムの #番号 は、上のタイムラインに出ています。さらに続きがある時だけ、最後に ```ymm-next``` を書いてください。全部終わったら、操作は書かずに、したことを1〜2行でまとめてください。");
+                        chain.Add(new AiTurn { Role = "assistant", Text = lastReply });
+                        chain.Add(new AiTurn { Role = "user", Text = res.ToString() });
+                        var r2 = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, chain, cts.Token);
+                        lastReply = string.IsNullOrWhiteSpace(r2) ? "" : r2.Trim();
+                        var more = AiActions.Extract(lastReply, out var c2, out var e2);
+                        c2 = AiActions.StripNext(c2);
+                        foreach (var (bp, be) in AiActions.CheckAll(more)) { bp.Message = be; bp.State = "failed"; }
+                        for (int k = more.Count - 1; k >= 0; k--) Proposals.Insert(0, more[k]);
+                        RaiseCounts();
+                        int ok3 = await RunBatchAsync(more.Where(a => a.State != "failed").ToList(), $"続きの操作を実行しています({step} 回目)");
+                        ok += ok3;
+                        int ng3 = more.Count(a => a.State == "failed");
+                        Messages.Add(new AiMessage
+                        {
+                            Role = "assistant",
+                            Text = (c2.Length > 0 ? c2 : "") + (more.Count > 0 ? $"\n\n✓ 続きの操作を {ok3} 件実行しました({step} 回目)" + (ng3 > 0 ? $"(できなかったもの {ng3} 件)" : "") : "") + (e2 != null ? "\n\n⚠ " + e2 : ""),
+                        });
+                        MessageAdded?.Invoke();
+                        if (ng3 > 0) Pane = 1;
+                        executed = more;
+                        allRun.AddRange(more);
+                        if (more.Count == 0) break;
+                    }
+                    // 仕上げ: 点検して直し、プレビューを AI に見せて見直してもらう(2回まで)
+                    if (SelfReview && ok > 0)
+                    {
+                        try { ok += await ReviewAsync(allRun, chain, lastReply, key, sys, cts.Token); }
+                        catch (OperationCanceledException) { throw; }
+                        catch (Exception rex) { Messages.Add(new AiMessage { Role = "assistant", Text = "⚠ 見直しの途中で止まりました: " + rex.Message }); }
+                    }
+                    if (ng > 0) Pane = 1;
                     Status = $"指示された操作を {ok} 件実行しました";
                 }
                 else
@@ -1298,7 +1490,333 @@ public sealed class AiEditVm : NotifyBase, IDisposable
     {
         Log.Insert(0, new AiLogEntry { Title = title, Reason = reason, Result = result, Ai = $"{Provider.Name} / {Model}", UndoAction = undo });
         while (Log.Count > 500) Log.RemoveAt(Log.Count - 1);
-        AiLog.Save(Log);
+        if (!deferLogSave) AiLog.Save(Log);
+    }
+
+    /// <summary>
+    /// 曲の歌詞を、時間(曲の0秒からの秒)つきで書き起こしてもらう。
+    /// ・歌を聞き取りやすくした音声(真ん中・声の帯域・大きさをそろえた物)も一緒に送る
+    /// ・長い曲は 45 秒ずつ(5 秒重ねて)に分けて、同時に聞いてもらう(時刻のずれ・聞き落としが減る)
+    /// ・1度書き起こしてから、もう1度聞き直して直した物(final)を使う
+    /// ・ユーザーが歌詞を書いてくれた時は、その文字のまま時間だけ合わせる
+    /// ・lite のモデルの時は、まず lite でないモデルで聞く(だめなら元のモデル)
+    /// </summary>
+    async Task<List<(double s, double e, string t)>> TranscribeLyricsAsync(string path, AiFilePart? part, string key, string question, CancellationToken ct)
+    {
+        var res = new List<(double s, double e, string t)>();
+        var known = KnownLyrics(question);
+        string cacheKey = "";
+        try { var fi = new FileInfo(path); cacheKey = $"{fi.FullName}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}|{known?.GetHashCode()}"; } catch { }
+        if (cacheKey.Length > 0 && AiActions.LyricsCache.TryGetValue(cacheKey, out var hit)) return hit;
+        var segs = new List<(double s, double e)>();
+        try { Status = "曲の、歌っている所を調べています…"; segs = await AiMedia.VoiceSegmentsAsync(path, ct); }
+        catch (OperationCanceledException) { throw; }
+        catch { }
+        if (part == null) return res;          // 音そのものを送れる AI(Gemini)だけ
+        var chunks = new List<(byte[] wav, double offset, double length)>();
+        try { Status = "歌を聞き取りやすくしています…"; chunks = await AiMedia.VocalChunksAsync(path, 45, 5, ct); }
+        catch (OperationCanceledException) { throw; }
+        catch { }
+        string model = Model.Contains("lite", StringComparison.OrdinalIgnoreCase) ? System.Text.RegularExpressions.Regex.Replace(Model, "-?lite", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase) : Model;
+        Status = chunks.Count > 1 ? $"曲の歌詞を、{chunks.Count} つに分けて書き起こしてもらっています…" : "曲の歌詞を、時間つきで書き起こしてもらっています…";
+
+        string Prompt(double off, double len, bool withOriginal)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine(withOriginal ? "添付の1つ目は曲そのもの、2つ目は同じ曲の歌(ボーカル)を聞き取りやすくした物です(時刻は同じ)。"
+                                       : $"添付は、曲の {off:0.0}〜{off + len:0.0} 秒の部分の歌(ボーカル)を聞き取りやすくした物です。時刻は、この添付の先頭を 0 秒として書いてください。");
+            if (known != null)
+            {
+                sb.AppendLine("歌詞はユーザーが教えてくれた下の物です。文字は変えずに、歌っている時刻だけを合わせてください(この部分で歌っていない行は出さない)。1行が長い時は、歌の区切りで2行に分けてもかまいません。");
+                sb.AppendLine("--- 歌詞 ---\n" + known + "\n--- ここまで ---");
+            }
+            else
+            {
+                sb.AppendLine("歌を最初から最後までよく聞いて、歌詞を1フレーズ(画面に1行で出す長さ。息つぎ・歌の区切りで切る)ずつ書き起こしてください。");
+                sb.AppendLine("日本語の歌は、漢字・ひらがな・カタカナを歌詞カードのように自然に書き分けてください。英語の部分は英語で書いてください。くり返し(サビ)も、歌うたびに1行ずつ書いてください。");
+                sb.AppendLine("聞き取れない所を推測で埋めないでください。前奏・間奏・コーラスの「ラララ」「ウォーオー」だけの所は行にしません。");
+            }
+            sb.AppendLine("各行に、歌い始めと歌い終わりの時刻を秒(小数2桁)で付けてください。歌い始めは最初の音が出た瞬間、歌い終わりは最後の音が消えた瞬間です。");
+            var rel = segs.Where(x => x.e > off && x.s < off + len).Select(x => (s: Math.Max(0, x.s - off), e: Math.Min(len, x.e - off))).ToList();
+            if (rel.Count > 0 && rel.Count <= 300)
+                sb.AppendLine("参考: 音を調べて分かった、声や音が大きくなる区間(秒): " + string.Join(", ", rel.Select(x => $"{x.s:0.00}-{x.e:0.00}")) + "。歌い始め・歌い終わりは、だいたいこの区間の端と一致します。");
+            sb.AppendLine("まず書き起こし(draft)を作り、そのあと音声をもう一度はじめから聞き直して、聞き間違い・抜け・時刻のずれを直した物(final)を作ってください。");
+            sb.AppendLine("出力は JSON だけ: {\"draft\":[{\"start\":3.00,\"end\":4.97,\"text\":\"歌詞\"}, …],\"final\":[同じ形]}");
+            return sb.ToString();
+        }
+
+        async Task<List<(double s, double e, string t)>> Ask(List<AiFilePart> files, string prompt, double off)
+        {
+            var turn = new AiTurn { Role = "user", Text = prompt, Files = files };
+            const string sys = "あなたは、歌詞の書き起こしと、歌詞の時間合わせの専門家です。聞こえた歌詞を正確に書きます。";
+            string j;
+            try { j = await AiClient.SendAsync(ProviderId, model, key, BaseUrl, sys, new[] { turn }, ct, json: true); }
+            catch (OperationCanceledException) { throw; }
+            catch when (model != Model) { j = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, new[] { turn }, ct, json: true); }
+            return ParseLyricJson(j, off);
+        }
+
+        var parts = new List<List<(double s, double e, string t)>>();
+        if (chunks.Count <= 1)
+        {
+            var files = new List<AiFilePart> { part };
+            if (chunks.Count == 1) files.Add(new AiFilePart { Mime = "audio/wav", Base64 = Convert.ToBase64String(chunks[0].wav), FileName = "vocal.wav", Caption = "歌を聞き取りやすくした物" });
+            parts.Add(await Ask(files, Prompt(0, chunks.Count == 1 ? chunks[0].length : 9999, true), 0));
+        }
+        else
+        {
+            var tasks = chunks.Select(c => Ask(new List<AiFilePart> { new() { Mime = "audio/wav", Base64 = Convert.ToBase64String(c.wav), FileName = $"vocal_{c.offset:0}.wav" } }, Prompt(c.offset, c.length, false), c.offset)).ToList();
+            parts.AddRange(await Task.WhenAll(tasks));
+        }
+        // 分けた所のつなぎ目: 重なりの真ん中より前は前の部分、後は後の部分の物を使う
+        for (int k = 0; k < parts.Count; k++)
+        {
+            double lo = k == 0 || chunks.Count <= 1 ? double.MinValue : chunks[k].offset + 2.5;
+            double hi = k == parts.Count - 1 || chunks.Count <= 1 ? double.MaxValue : chunks[k].offset + chunks[k].length - 2.5;
+            foreach (var l in parts[k]) if (l.s >= lo && l.s < hi) res.Add(l);
+        }
+        res = res.OrderBy(x => x.s).ToList();
+        // 同じ行が2回(つなぎ目で)入った時は1つに
+        static string N(string t) => new string(t.Where(char.IsLetterOrDigit).ToArray());
+        for (int i = res.Count - 1; i > 0; i--)
+            if (N(res[i].t) == N(res[i - 1].t) && res[i].s - res[i - 1].s < 1.5) res.RemoveAt(i);
+        // 区間の端が近くにあれば、そこに合わせる
+        for (int i = 0; i < res.Count; i++)
+        {
+            var (s, e, t) = res[i];
+            var hs = segs.Where(x => Math.Abs(x.s - s) <= 0.5).OrderBy(x => Math.Abs(x.s - s)).FirstOrDefault();
+            if (hs != default) s = hs.s;
+            var he = segs.Where(x => Math.Abs(x.e - e) <= 0.5 && x.e > s).OrderBy(x => Math.Abs(x.e - e)).FirstOrDefault();
+            if (he != default) e = he.e;
+            res[i] = (Math.Max(0, s), Math.Max(s + 0.2, e), t);
+        }
+        // 前の行の終わりが次の行の始まりを越えないように
+        for (int i = 0; i + 1 < res.Count; i++)
+            if (res[i].e > res[i + 1].s) res[i] = (res[i].s, Math.Max(res[i].s + 0.2, res[i + 1].s - 0.02), res[i].t);
+        if (res.Count > 0 && cacheKey.Length > 0) AiActions.LyricsCache[cacheKey] = res;
+        return res;
+    }
+
+    /// <summary>書き起こしの JSON({"final":[…]} か […])を読む。off 秒を足す</summary>
+    static List<(double s, double e, string t)> ParseLyricJson(string j, double off)
+    {
+        var res = new List<(double s, double e, string t)>();
+        j = j.Trim();
+        if (j.StartsWith("```")) j = j.Trim('`').Trim();
+        if (j.StartsWith("json", StringComparison.OrdinalIgnoreCase)) j = j[4..];
+        System.Text.Json.Nodes.JsonArray? arr = null;
+        try
+        {
+            int o0 = j.IndexOf('{'), o1 = j.LastIndexOf('}');
+            if (o0 >= 0 && o1 > o0 && (j.IndexOf('[') < 0 || o0 < j.IndexOf('[')))
+            {
+                var obj = System.Text.Json.Nodes.JsonNode.Parse(j[o0..(o1 + 1)]) as System.Text.Json.Nodes.JsonObject;
+                arr = (obj?["final"] ?? obj?["lines"] ?? obj?["draft"]) as System.Text.Json.Nodes.JsonArray;
+            }
+            if (arr == null)
+            {
+                int a0 = j.IndexOf('['), a1 = j.LastIndexOf(']');
+                if (a0 >= 0 && a1 > a0) arr = System.Text.Json.Nodes.JsonNode.Parse(j[a0..(a1 + 1)]) as System.Text.Json.Nodes.JsonArray;
+            }
+        }
+        catch { }
+        if (arr == null) return res;
+        foreach (var n in arr.OfType<System.Text.Json.Nodes.JsonObject>())
+        {
+            if (!AiActions.TryD(n["start"], out var s) || (n["text"]?.ToString() ?? "").Trim() is not { Length: > 0 } t) continue;
+            if (!AiActions.TryD(n["end"], out var e) || e <= s) e = s + 3;
+            res.Add((s + off, e + off, t));
+        }
+        return res;
+    }
+
+    /// <summary>ユーザーが指示の中に歌詞を書いてくれた時、その歌詞(3行以上)</summary>
+    static string? KnownLyrics(string question)
+    {
+        var lines = question.Replace("\r", "").Split('\n').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+        if (lines.Count < 4) return null;
+        var lyr = lines.Where(l => !System.Text.RegularExpressions.Regex.IsMatch(l, "作って|して$|してください|ください|お願い|文字PV|文字pv|この曲|歌詞は|歌詞:|歌詞：|^#|^!"))
+                       .Select(l => System.Text.RegularExpressions.Regex.Replace(l, "^(歌詞[:：])", "")).Where(l => l.Length > 0).ToList();
+        return lyr.Count >= 3 ? string.Join("\n", lyr) : null;
+    }
+
+    static readonly string[] SongWords = { "曲", "音楽", "BGM", "bgm", "楽曲", "聴いて", "聞いて", "歌って", "歌に", "歌の", "リリック", "文字PV", "文字pv", "MV", "PV", "pv" };
+    /// <summary>曲を聞く必要がある依頼か(「この曲を聴いて文字PVを作って」など)</summary>
+    public static bool LooksLikeSongRequest(string text) => SongWords.Any(w => text.Contains(w, StringComparison.Ordinal));
+
+    /// <summary>タイムラインの曲: 選択中の音声、無ければいちばん長い音声(動画は音声が無い時だけ)</summary>
+    static (string path, string id, int layer, double offset)? FindSongOnTimeline()
+    {
+        try
+        {
+            var tl = Ymm.Timeline();
+            if (tl == null) return null;
+            double fps = ProjectSnapshot.FpsOf(tl);
+            bool IsAudioItem(object it) => it.GetType().Name.StartsWith("Audio", StringComparison.Ordinal) && Ymm.Get(it, "FilePath") is string f && File.Exists(f);
+            bool IsVideoItem(object it) => it.GetType().Name.StartsWith("Video", StringComparison.Ordinal) && Ymm.Get(it, "FilePath") is string f && File.Exists(f);
+            var items = ProjectSnapshot.ItemsOf(tl);
+            var pick = Ymm.SelectedItems().FirstOrDefault(IsAudioItem)
+                       ?? items.Where(IsAudioItem).OrderByDescending(i => ToIntSafe(Ymm.Get(i, "Length"))).FirstOrDefault()
+                       ?? Ymm.SelectedItems().FirstOrDefault(IsVideoItem)
+                       ?? items.Where(IsVideoItem).OrderByDescending(i => ToIntSafe(Ymm.Get(i, "Length"))).FirstOrDefault();
+            if (pick == null) return null;
+            double start = ToIntSafe(Ymm.Get(pick, "Frame")) / fps;
+            // 曲の途中から使っている時(ContentOffset)は、その分だけ前にずらす
+            var co = Ymm.Get(pick, "ContentOffset");
+            double cut = co is TimeSpan ts ? ts.TotalSeconds : co is double cd ? cd : 0;
+            return ((string)Ymm.Get(pick, "FilePath")!, AiItemIds.IdOf(pick), ToIntSafe(Ymm.Get(pick, "Layer")), start - cut);
+        }
+        catch { return null; }
+    }
+
+    /// <summary>いま開いているシーンのタイムライン(続きの作業で、実行した後の様子を AI に見せる)</summary>
+    string CurrentSceneText()
+    {
+        try
+        {
+            var scenes = ProjectSnapshot.FindScenes(out _);
+            var sb = new StringBuilder(Overview(scenes));
+            var idx = scenes.FindIndex(ProjectSnapshot.IsCurrent);
+            if (idx >= 0) sb.AppendLine(ProjectSnapshot.DescribeScene(scenes[idx], idx, 800, true));
+            var s = sb.ToString();
+            return s.Length > 80000 ? s[..80000] + "\n(長すぎるため省略)" : s;
+        }
+        catch (Exception ex) { return "(タイムラインを読めませんでした: " + ex.Message + ")"; }
+    }
+
+    /// <summary>まとめて実行している間は、変更ログを1件ごとに保存しない(終わってから1回だけ)</summary>
+    bool deferLogSave;
+
+    /// <summary>提案を順に実行する。成功した数を返す</summary>
+    /// <summary>
+    /// 仕上げの見直し。作った・変えたアイテムを点検して直し(はみ出し・縁取り)、その所のプレビューを AI に見せて、
+    /// 人が作ったように見えるかを確かめてもらう。直す所があれば実行する(2回まで)。実行した数を返す
+    /// </summary>
+    async Task<int> ReviewAsync(List<AiProposal> allRun, List<AiTurn> chain, string lastReply, string key, string sys, CancellationToken ct)
+    {
+        int total = 0;
+        var touched = AiQuality.TouchedItems(allRun);
+        for (int round = 1; round <= 2 && touched.Count > 0; round++)
+        {
+            Status = $"仕上がりを点検しています…({round} 回目)";
+            var (fixes, notes) = AiQuality.Inspect(touched);
+            if (fixes.Count > 0)
+            {
+                for (int k = fixes.Count - 1; k >= 0; k--) Proposals.Insert(0, fixes[k]);
+                RaiseCounts();
+                int okf = await RunBatchAsync(fixes, "仕上げを直しています");
+                total += okf;
+                Messages.Add(new AiMessage { Role = "assistant", Text = $"🔧 仕上げの点検で {okf} か所を直しました:\n" + string.Join("\n", fixes.Where(f => f.State == "done").Select(f => "・" + f.Title).Distinct().Take(12)) });
+                MessageAdded?.Invoke();
+            }
+            // その所のプレビューを撮る
+            var tl = Ymm.Timeline();
+            if (tl == null) break;
+            var frames = AiQuality.ReviewFrames(touched, 4);
+            var images = new List<(string mime, string base64, string caption)>();
+            int original = Ymm.CurrentFrame();
+            double fps = ProjectSnapshot.FpsOf(tl);
+            try
+            {
+                foreach (var f in frames)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    Status = $"仕上がりのプレビューを撮っています…({images.Count + 1}/{frames.Count})";
+                    await ProjectSnapshot.SeekAsync(tl, f);
+                    await Task.Delay(250, ct);
+                    await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                    var enc = ProjectSnapshot.Encode(Ymm.CapturePreview(), PreviewPixels);
+                    if (enc == null) break;
+                    var vis = ProjectSnapshot.VisibleAt(tl, f);
+                    images.Add((enc.Value.mime, enc.Value.base64, $"[プレビュー] {Clock(f / fps)}({f} フレーム目)の画面。出ているアイテム(下のレイヤーから): " +
+                        string.Join("、", vis.Take(15).Select(v => $"L{ToIntSafe(Ymm.Get(v, "Layer")):00} " + ProjectSnapshot.ItemBrief(v, 24)))));
+                }
+            }
+            finally { _ = ProjectSnapshot.SeekAsync(tl, original); }
+            if (images.Count == 0) break;
+
+            Status = $"できあがりを AI に見せて、見直してもらっています…({round} 回目)";
+            var sb = new StringBuilder("# 仕上がりの見直し\n");
+            sb.AppendLine("あなたが作った・変えた所の、実際の画面(プレビュー)です。プロの動画編集者の目で見て、人が丁寧に作った動画に見えるかを確かめてください。");
+            sb.AppendLine("見る点: 1) 文字がはっきり読める(背景との差・縁取り・帯) 2) 画面の端からはみ出さず、端に寄りすぎない(上下左右 5% は空ける) 3) 文字や飾りが重なって見にくくなっていない");
+            sb.AppendLine("4) 大きさのバランス(主役が目立ち、脇役は控えめ) 5) 色・フォント・動きがそろっていて、ばらばらでない 6) ユーザーの指示どおりになっている");
+            if (notes.Count > 0) sb.AppendLine("自動の点検で気づいたこと:\n" + string.Join("\n", notes.Select(n => "・" + n)));
+            sb.AppendLine().AppendLine("# いまのプロジェクト").AppendLine(CurrentSceneText());
+            sb.AppendLine("直す所があれば、直す操作だけを ```ymm-actions で書いてください(作り直さず、今あるアイテムを set などで直す。小さな好みの違いは直さない)。");
+            sb.AppendLine("直す所が無ければ、操作は書かずに「OK」とだけ書いてください。");
+            chain.Add(new AiTurn { Role = "assistant", Text = lastReply });
+            chain.Add(new AiTurn { Role = "user", Text = sb.ToString(), Images = images });
+            var r = await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, chain, ct);
+            lastReply = string.IsNullOrWhiteSpace(r) ? "" : r.Trim();
+            // 次の回は画像を送り直さない(重くなるため)
+            chain[^1] = new AiTurn { Role = "user", Text = sb.ToString() };
+            var more = AiActions.Extract(lastReply, out var c2, out var e2);
+            c2 = AiActions.StripNext(c2);
+            if (more.Count == 0)
+            {
+                Messages.Add(new AiMessage { Role = "assistant", Text = "🔍 見直し: " + (c2.Trim().Length > 0 && c2.Trim().Length < 200 ? c2.Trim() : "問題は見つかりませんでした") });
+                MessageAdded?.Invoke();
+                break;
+            }
+            foreach (var (bp, be) in AiActions.CheckAll(more)) { bp.Message = be; bp.State = "failed"; }
+            for (int k = more.Count - 1; k >= 0; k--) Proposals.Insert(0, more[k]);
+            RaiseCounts();
+            int okr = await RunBatchAsync(more.Where(a => a.State != "failed").ToList(), $"見直しで直しています({round} 回目)");
+            total += okr;
+            Messages.Add(new AiMessage { Role = "assistant", Text = "🔍 見直し: " + (c2.Length > 0 ? c2 + "\n\n" : "") + $"✓ 見直しで {okr} 件直しました" + (e2 != null ? "\n\n⚠ " + e2 : "") });
+            MessageAdded?.Invoke();
+            var again = AiQuality.TouchedItems(more);
+            if (again.Count == 0) break;
+            touched = again;
+        }
+        return total;
+    }
+
+    async Task<int> RunBatchAsync(List<AiProposal> list, string label)
+    {
+        int ok = 0;
+        deferLogSave = list.Count > 1;
+        try
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (i == 0 || i % 5 == 0 || list.Count < 30) Status = $"{label}…({i + 1}/{list.Count})";
+                await ApproveAsync(list[i]);
+                if (list[i].State == "done") ok++;
+            }
+        }
+        finally
+        {
+            if (deferLogSave) { deferLogSave = false; AiLog.Save(Log); }
+        }
+        return ok;
+    }
+
+    /// <summary>実行できない提案を、理由を添えて AI に直してもらう(画像は送り直さない)。直した提案を返す</summary>
+    async Task<List<AiProposal>?> RepairAsync(List<AiTurn> turns, string reply, List<(AiProposal p, string err)> bad, string why, string key, string sys)
+    {
+        try
+        {
+            var follow = turns.Select(t => new AiTurn { Role = t.Role, Text = t.Text }).ToList();
+            follow.Add(new AiTurn { Role = "assistant", Text = reply });
+            var sb = new StringBuilder(why + "\n");
+            // まとめ指定で同じ間違いがたくさん出た時は、1行にまとめる
+            var groups = bad.GroupBy(x => (x.p.Op, x.p.Prop, Err: x.err.Replace(x.p.ItemId, "#…"))).ToList();
+            foreach (var g in groups.Take(40))
+            {
+                var first = g.First();
+                sb.AppendLine($"- {first.p.Title}" + (g.Count() > 1 ? $"(ほか {g.Count() - 1} 件のアイテム: {string.Join(",", g.Skip(1).Take(20).Select(x => x.p.ItemId))})" : "") + $" → {first.err}");
+            }
+            if (groups.Count > 40) sb.AppendLine($"(ほか {groups.Count - 40} 種類)");
+            sb.AppendLine("\nこれらを、いまのタイムラインで実行できる形に直した操作だけを、JSON 配列で出力してください。文章は書かず、[ で始まり ] で終わる JSON だけにしてください。");
+            sb.AppendLine("#番号・項目名・エフェクト名・エフェクトの番号は、タイムラインとシステムの指示にあるものだけを使ってください。まとめ指定・相対値も使えます。問題なかった操作は入れないでください。直せないものは入れず、何も無ければ [] を返してください。");
+            follow.Add(new AiTurn { Role = "user", Text = sb.ToString() });
+            var j = (await AiClient.SendAsync(ProviderId, Model, key, BaseUrl, sys, follow, cts!.Token, json: true)).Trim();
+            var wrapped = j.Contains("```") ? j : "```ymm-actions\n" + j + "\n```";
+            return AiActions.Extract(wrapped, out _, out _);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch { return null; }
     }
 
     async Task UndoAsync(AiLogEntry e)
@@ -1368,8 +1886,17 @@ public sealed class AiEditVm : NotifyBase, IDisposable
         object? owner = null;
         try { scenes = ProjectSnapshot.FindScenes(out owner); } catch { }
         bool detailed = Detail == 1 || UseProposals;
+        // 操作の指示の時は、プレビューは「いま開いているシーン」の決めた位置だけ撮る(全シーン・とぎれなく撮ると、とても時間がかかるため)
+        int previewMode = PreviewMode, previewPoints = PreviewPoints;
+        if (commandTurn && (previewMode == 2 || previewPoints == 2))
+        {
+            previewMode = Math.Min(previewMode, 1);
+            if (previewPoints == 2) previewPoints = 1;
+            notes.Add("指示なので、プレビューはいまのシーンだけ");
+        }
 
-        if (SendTimeline)
+        // 操作の指示の時は、タイムラインを送る設定がオフでも送る(#番号が無いと操作できないため)
+        if (SendTimeline || commandTurn)
         {
             var ov = Overview(scenes);
             if (ov.Length > 0) sb.AppendLine(ov);
@@ -1390,12 +1917,12 @@ public sealed class AiEditVm : NotifyBase, IDisposable
             }
         }
 
-        if (PreviewMode > 0)
+        if (previewMode > 0)
         {
             var original = scenes.FirstOrDefault(ProjectSnapshot.IsCurrent);
             var originalTl = Ymm.Timeline();
             int originalFrame = Ymm.CurrentFrame();
-            var targets = PreviewMode == 2 && scenes.Count > 0 ? scenes : (original != null ? new List<object> { original } : new List<object>());
+            var targets = previewMode == 2 && scenes.Count > 0 ? scenes : (original != null ? new List<object> { original } : new List<object>());
             if (targets.Count == 0 && originalTl != null) targets.Add(originalTl);
             int frames = FramesPerScene;
             int maxImages = PreviewSize == 2 ? 30 : 60;
@@ -1418,7 +1945,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                     int len = ToIntSafe(Ymm.Get(tl, "Length"));
                     if (len <= 0) foreach (var it in ProjectSnapshot.ItemsOf(tl)) len = Math.Max(len, ToIntSafe(Ymm.Get(it, "Frame")) + ToIntSafe(Ymm.Get(it, "Length")));
                     double fpsC = ProjectSnapshot.FpsOf(tl);
-                    if (PreviewPoints == 2)
+                    if (previewPoints == 2)
                     {
                         // とぎれなく: 決めた間隔で、はじめからおわりまで全部撮る
                         contDir ??= Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "YmmExplorer_ai_prev_" + Guid.NewGuid().ToString("N"))).FullName;
@@ -1436,7 +1963,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                                 var left = k > 0 ? el / k * (all.Count - k) : 0;
                                 Status = $"プレビューを撮っています…(シーン「{name}」 {k}/{all.Count} コマ" + (k > 10 ? $"・残り約 {Clock(left)})" : ")");
                             }
-                            ProjectSnapshot.SetFrame(tl, f);
+                            await ProjectSnapshot.SeekAsync(tl, f);
                             await Task.Delay(100, ct);
                             await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                             var file = Path.Combine(contDir, $"{cont.Count:D6}.jpg");
@@ -1452,7 +1979,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                     }
                     List<int> points;
                     if (frames == 1 && ReferenceEquals(tl, originalTl)) points = new List<int> { originalFrame };
-                    else if (PreviewPoints == 1 && ProjectSnapshot.TextPoints(tl) is { Count: > 0 } tp)
+                    else if (previewPoints == 1 && ProjectSnapshot.TextPoints(tl) is { Count: > 0 } tp)
                         points = tp.Count <= frames ? tp : Enumerable.Range(0, frames).Select(k => tp[(int)((tp.Count - 1) * (double)k / Math.Max(1, frames - 1))]).Distinct().ToList();
                     else if (len <= 1) points = new List<int> { 0 };
                     else points = Enumerable.Range(0, frames).Select(k => (int)Math.Round((len - 1) * (k + 0.5) / frames)).ToList();
@@ -1464,7 +1991,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                         if (images.Count >= maxImages) break;
                         shot++;
                         Status = $"プレビューを撮っています…(シーン「{name}」 {shot}/{points.Count})";
-                        ProjectSnapshot.SetFrame(tl, f);
+                        await ProjectSnapshot.SeekAsync(tl, f);
                         await Task.Delay(250, ct);
                         await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
                         var enc = ProjectSnapshot.Encode(Ymm.CapturePreview(), PreviewPixels);
@@ -1486,7 +2013,7 @@ public sealed class AiEditVm : NotifyBase, IDisposable
                 {
                     if (original != null) ProjectSnapshot.Switch(original, owner);
                     var tl = Ymm.Timeline();
-                    if (tl != null) ProjectSnapshot.SetFrame(tl, originalFrame);
+                    if (tl != null) _ = ProjectSnapshot.SeekAsync(tl, originalFrame);
                 }
                 catch { }
             }

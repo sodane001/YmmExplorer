@@ -41,7 +41,7 @@ internal static partial class Models3D
         S<RankingBoardParameter>(d, (p, c, m) => // ランキング表: 見出しの帯の下に、下から順にせり上がる順位の厚い行(1〜3位はメダル色)
         {
             var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); var rows = SplitLines(p.Items); float rh = c.F(p.RowHeight), bw = c.F(p.BoardWidth), iv = c.F(p.Interval); int n = rows.Count; float top = o.Y - (n * rh * 1.1f) / 2;
-            m.Box(o.X, top - rh * .8f, 0, bw, rh * .9f, 40, m.C(0xC62828u), .2f); m.Text(p.Title, rh * .5f, o.X, top - rh * .8f, 22, 4, W);
+            m.Box(o.X, top - rh * .8f, 0, bw, rh * .9f, 40, m.C(0xC62828u), .2f); m.Text(p.Title, rh * .5f, o.X, top - rh * .8f, 22, 4, m.A(W));
             for (int i = 0; i < n; i++)
             {
                 int order = p.FromBottom ? n - 1 - i : i; float k = Ease(Math.Clamp((m.Now - order * iv) / .4f, 0, 1)); if (k <= 0) continue; float y = top + rh * 1.1f * (i + .5f);
@@ -49,7 +49,7 @@ internal static partial class Models3D
                 m.Move(0, 0, -400 * (1 - k), () => m.Pitch(o.X, y, 0, (1 - k) * MathF.PI / 2, () =>
                 {
                     m.Box(o.X, y, 0, bw, rh, 30, m.C(p.RowColor), .15f);
-                    uint mc = i == 0 ? 0xFFD54Fu : i == 1 ? 0xCFD8DCu : i == 2 ? 0xD7A066u : 0x546E7Au; m.Disc(o.X - bw / 2 + rh * .7f, y, 18, rh * .38f, rh * .38f, 16, m.C(mc), .5f); m.Text((i + 1).ToString(), rh * .45f, o.X - bw / 2 + rh * .7f, y, 28, 3, i < 3 ? K : W);
+                    uint mc = i == 0 ? 0xFFD54Fu : i == 1 ? 0xCFD8DCu : i == 2 ? 0xD7A066u : 0x546E7Au; m.Disc(o.X - bw / 2 + rh * .7f, y, 18, rh * .38f, rh * .38f, 16, m.C(mc), .5f); m.Text((i + 1).ToString(), rh * .45f, o.X - bw / 2 + rh * .7f, y, 28, 3, i < 3 ? m.A(K) : m.A(W));
                     m.Text(name, rh * .45f, o.X - bw * .1f, y, 18, 3, m.C(p.TextColor), bw * .5f); m.Text(val, rh * .4f, o.X + bw * .35f, y, 18, 3, m.C(p.TextColor));
                 }));
             }
@@ -64,7 +64,7 @@ internal static partial class Models3D
                 for (int col = 0; col < cols; col++)
                 {
                     float x = x0 + cw * (col + .5f); string s = col < rows[r].Length ? rows[r][col].Trim() : ""; bool head = r == 0 || col == 0, hl = col == p.Highlight;
-                    m.Scale(x, y, 0, k, () => { m.Box(x, y, hl ? 14 : 0, cw - 6, rh - 6, hl ? 40 : 24, head ? m.C(p.HeaderColor) : m.C(p.BodyColor), .1f); var tc = head ? W : m.C(p.TextColor); if (s == "◎" || s == "○") { m.Torus(x, y, 30, rh * .25f, rh * .05f, s == "◎" ? m.C(0xE53935u) : m.C(0xFB8C00u)); if (s == "◎") m.Torus(x, y, 30, rh * .14f, rh * .04f, m.C(0xE53935u)); } else if (s == "×") { m.Turn(x, y, MathF.PI / 4, () => { m.Box(x, y, 30, rh * .5f, rh * .09f, 10, m.C(0x1E88E5u), .4f); m.Box(x, y, 30, rh * .09f, rh * .5f, 10, m.C(0x1E88E5u), .4f); }); } else m.Text(s, rh * .38f, x, y, 26, 3, tc, cw - 20); });
+                    m.Scale(x, y, 0, k, () => { m.Box(x, y, hl ? 14 : 0, cw - 6, rh - 6, hl ? 40 : 24, head ? m.C(p.HeaderColor) : m.C(p.BodyColor), .1f); var tc = head ? m.A(W) : m.C(p.TextColor); if (s == "◎" || s == "○") { m.Torus(x, y, 30, rh * .25f, rh * .05f, s == "◎" ? m.C(0xE53935u) : m.C(0xFB8C00u)); if (s == "◎") m.Torus(x, y, 30, rh * .14f, rh * .04f, m.C(0xE53935u)); } else if (s == "×") { m.Turn(x, y, MathF.PI / 4, () => { m.Box(x, y, 30, rh * .5f, rh * .09f, 10, m.C(0x1E88E5u), .4f); m.Box(x, y, 30, rh * .09f, rh * .5f, 10, m.C(0x1E88E5u), .4f); }); } else m.Text(s, rh * .38f, x, y, 26, 3, tc, cw - 20); });
                 }
             }
             if (p.Highlight >= 0 && p.Highlight < cols) RectBars(m, x0 + cw * (p.Highlight + .5f), o.Y, 40, cw, th + 10, 10, m.C(p.Accent));
@@ -88,7 +88,7 @@ internal static partial class Models3D
                 var q = PctPos(m, pts[i].x, pts[i].y); pos.Add(q); float k = Ease(Math.Clamp((m.Now - i * c.F(p.Interval)) / .3f, 0, 1)); if (k <= 0) continue; float ds = c.F(p.DotSize) * 1.5f;
                 m.Cyl(q.X, q.Y - ds, 0, ds * .6f * k, ds * 2 * k, col); m.Ball(q.X, q.Y - ds * 2 * k, 0, ds * k, col);
                 for (int r = 0; r < 3; r++) { float f = Frac(m.Now * c.F(p.RippleSpeed) + r / 3f); m.Pitch(q.X, q.Y, 0, 1.2f, () => m.Torus(q.X, q.Y, 0, c.F(p.RippleSize) * f, 3, m.C(col, (1 - f) * k))); }
-                if (pts[i].n.Length > 0) { m.Box(q.X, q.Y - ds * 4, 10, pts[i].n.Length * c.F(p.FontSize) + 30, c.F(p.FontSize) * 1.4f, 14, m.C(0x000000u, .6f), .4f); m.Text(pts[i].n, c.F(p.FontSize), q.X, q.Y - ds * 4, 20, 2, W); }
+                if (pts[i].n.Length > 0) { m.Box(q.X, q.Y - ds * 4, 10, pts[i].n.Length * c.F(p.FontSize) + 30, c.F(p.FontSize) * 1.4f, 14, m.C(0x000000u, .6f), .4f); m.Text(pts[i].n, c.F(p.FontSize), q.X, q.Y - ds * 4, 20, 2, m.A(W)); }
             }
             if (p.Connect) for (int i = 0; i + 1 < pos.Count; i++) m.Tube(Enumerable.Range(0, 13).Select(j => { float u = j / 12f; var q = Vector2.Lerp(pos[i], pos[i + 1], u); return V3(q.X, q.Y - MathF.Sin(u * MathF.PI) * 120, 0); }).ToList(), 3, m.C(col, .6f));
         });
@@ -104,7 +104,7 @@ internal static partial class Models3D
                 {
                     if (dec) m.Slab(-25, 50, m.C(p.DecisionColor), q.X, q.Y - bh * .7f, q.X + bw * .6f, q.Y, q.X, q.Y + bh * .7f, q.X - bw * .6f, q.Y);
                     else m.Box(q.X, q.Y, 0, bw, bh, 50, end ? m.C(p.EndColor) : m.C(p.BoxColor), end ? .48f : .12f);
-                    m.Text(s, fs, q.X, q.Y, 28, 3, W, bw * .9f);
+                    m.Text(s, fs, q.X, q.Y, 28, 3, m.A(W), bw * .9f);
                 });
                 if (i > 0 && k > 0) { var a = At(i - 1); var dd = Vector2.Normalize(q - a); var s0 = a + dd * (MathF.Abs(dd.X) > .5f ? bw / 2 : bh / 2); var s1 = q - dd * (MathF.Abs(dd.X) > .5f ? bw / 2 + 10 : bh / 2 + 10); m.Limb(s0.X, s0.Y, 0, s1.X, s1.Y, 0, 5, 5, m.C(p.ArrowColor)); var nn = new Vector2(-dd.Y, dd.X) * 18; m.Slab(-8, 16, m.C(p.ArrowColor), s1.X + dd.X * 10, s1.Y + dd.Y * 10, s1.X - dd.X * 24 + nn.X, s1.Y - dd.Y * 24 + nn.Y, s1.X - dd.X * 24 - nn.X, s1.Y - dd.Y * 24 - nn.Y); }
             }
@@ -166,12 +166,12 @@ internal static partial class Models3D
         S<QuizParameter>(d, (p, c, m) => // クイズ: 問題の札、4つの選択肢の厚い板、減っていく時間の棒、正解が赤く浮き上がる
         {
             UseFont(m, p.Font); float y0 = (c.F(p.PosY) / 100 - .5f) * m.H, w = m.W * c.F(p.WidthRatio) / 100, fs = c.F(p.FontSize), rt = c.F(p.RevealTime); bool rev = m.Now >= rt; var ch = SplitLines(p.Choices); var pc = m.C(p.PanelColor);
-            m.Box(0, y0 - 300, 0, w, fs * 2, 40, pc, .15f); m.Text("Q. " + p.Question, fs, 0, y0 - 300, 22, 4, W, w - 60);
+            m.Box(0, y0 - 300, 0, w, fs * 2, 40, pc, .15f); m.Text("Q. " + p.Question, fs, 0, y0 - 300, 22, 4, m.A(W), w - 60);
             if (p.TimerBar && !rev) { float f = 1 - m.Now / MathF.Max(.1f, rt); m.Box(-w / 2 + w * f / 2, y0 - 300 + fs * 1.2f, 0, w * f, 14, 14, m.C(0xFFD54Fu), .4f); }
             for (int i = 0; i < ch.Count; i++)
             {
                 int col = i % 2, row = i / 2; float x = (col - .5f) * (w / 2 + 10), y = y0 - 80 + row * (fs * 2.4f); bool ok = rev && i == p.Answer - 1; float lift = ok ? 60 + MathF.Sin(m.Now * 6) * 10 : 0;
-                m.Box(x, y, lift, w / 2 - 20, fs * 2, 40, ok ? m.C(p.CorrectColor) : rev ? m.C(0x455A64u) : pc, .2f); m.Disc(x - w / 4 + fs * 1.2f, y, lift + 22, fs * .6f, fs * .6f, 10, W); m.Text(((char)('A' + i)).ToString(), fs * .8f, x - w / 4 + fs * 1.2f, y, lift + 28, 3, pc); m.Text(ch[i], fs, x + fs * .6f, y, lift + 22, 4, W, w / 2 - fs * 3);
+                m.Box(x, y, lift, w / 2 - 20, fs * 2, 40, ok ? m.C(p.CorrectColor) : rev ? m.C(0x455A64u) : pc, .2f); m.Disc(x - w / 4 + fs * 1.2f, y, lift + 22, fs * .6f, fs * .6f, 10, m.A(W)); m.Text(((char)('A' + i)).ToString(), fs * .8f, x - w / 4 + fs * 1.2f, y, lift + 28, 3, pc); m.Text(ch[i], fs, x + fs * .6f, y, lift + 22, 4, m.A(W), w / 2 - fs * 3);
             }
             if (rev) { var q = new Vector2(((p.Answer - 1) % 2 - .5f) * (w / 2 + 10), y0 - 80 + ((p.Answer - 1) / 2) * (fs * 2.4f)); float k = Ease(Math.Clamp((m.Now - rt) * 4, 0, 1)); m.Torus(q.X, q.Y, 100, fs * 1.6f * k, fs * .18f, m.C(0xE53935u)); }
         });
@@ -182,24 +182,24 @@ internal static partial class Models3D
             {
                 float seg = MathF.Tau / n, fin = -MathF.PI / 2 - (stop + .5f) * seg, ang = fin - (1 - e) * c.F(p.Turns) * MathF.Tau;
                 m.Disc(o.X, o.Y, -40, r * 1.08f, r * 1.08f, 50, m.C(0x5D4037u), .4f);
-                m.Turn(o.X, o.Y, ang, () => { for (int i = 0; i < n; i++) { m.Slab(-10, 30 + (i == stop && k >= 1 ? 30 : 0), ChartCol(m, p.Palette, i), PiePts(o.X, o.Y, r, i * seg, (i + 1) * seg)); float mid = (i + .5f) * seg; m.Turn(o.X + MathF.Cos(mid) * r * .62f, o.Y + MathF.Sin(mid) * r * .62f, mid, () => m.Text(items[i], r * .13f, o.X + MathF.Cos(mid) * r * .62f, o.Y + MathF.Sin(mid) * r * .62f, 24, 3, W)); } for (int i = 0; i < n; i++) { float a = i * seg; m.Ball(o.X + MathF.Cos(a) * r * 1.02f, o.Y + MathF.Sin(a) * r * 1.02f, 10, 12, m.C(0xFFD54Fu)); } });
+                m.Turn(o.X, o.Y, ang, () => { for (int i = 0; i < n; i++) { m.Slab(-10, 30 + (i == stop && k >= 1 ? 30 : 0), ChartCol(m, p.Palette, i), PiePts(o.X, o.Y, r, i * seg, (i + 1) * seg)); float mid = (i + .5f) * seg; m.Turn(o.X + MathF.Cos(mid) * r * .62f, o.Y + MathF.Sin(mid) * r * .62f, mid, () => m.Text(items[i], r * .13f, o.X + MathF.Cos(mid) * r * .62f, o.Y + MathF.Sin(mid) * r * .62f, 24, 3, m.A(W))); } for (int i = 0; i < n; i++) { float a = i * seg; m.Ball(o.X + MathF.Cos(a) * r * 1.02f, o.Y + MathF.Sin(a) * r * 1.02f, 10, 12, m.C(0xFFD54Fu)); } });
                 m.Disc(o.X, o.Y, 30, r * .12f, r * .12f, 40, m.C(0xFFD54Fu), .5f); m.Slab(20, 40, m.C(0xE53935u), o.X - 30, o.Y - r - 70, o.X + 30, o.Y - r - 70, o.X, o.Y - r + 30);
             }
             else
             {
                 float rw = r * .55f; m.Box(o.X, o.Y, -60, rw * 3.4f, r * 1.1f, 60, m.C(0xC62828u), .15f);
-                for (int j = 0; j < 3; j++) { float x = o.X + (j - 1) * rw * 1.08f, kk = Math.Clamp(m.Now / MathF.Max(.5f, c.F(p.SpinTime) * (.6f + .2f * j)), 0, 1), ee = 1 - MathF.Pow(1 - kk, 3), seg = MathF.Tau / n, ang = (stop * seg) + (1 - ee) * c.F(p.Turns) * MathF.Tau; m.Pitch(x, o.Y, -rw, ang, () => { for (int i = 0; i < n; i++) { float a = -i * seg; m.Pitch(x, o.Y, -rw, a, () => { m.Box(x, o.Y, 0, rw, 2 * rw * MathF.Tan(seg / 2) - 4, 6, i % 2 == 0 ? W : m.C(0xF5F5F5u), .02f); m.Text(items[i], rw * .25f, x, o.Y, 6, 3, ChartCol(m, p.Palette, i), rw * .9f); }); } }); }
+                for (int j = 0; j < 3; j++) { float x = o.X + (j - 1) * rw * 1.08f, kk = Math.Clamp(m.Now / MathF.Max(.5f, c.F(p.SpinTime) * (.6f + .2f * j)), 0, 1), ee = 1 - MathF.Pow(1 - kk, 3), seg = MathF.Tau / n, ang = (stop * seg) + (1 - ee) * c.F(p.Turns) * MathF.Tau; m.Pitch(x, o.Y, -rw, ang, () => { for (int i = 0; i < n; i++) { float a = -i * seg; m.Pitch(x, o.Y, -rw, a, () => { m.Box(x, o.Y, 0, rw, 2 * rw * MathF.Tan(seg / 2) - 4, 6, i % 2 == 0 ? m.A(W) : m.C(0xF5F5F5u), .02f); m.Text(items[i], rw * .25f, x, o.Y, 6, 3, ChartCol(m, p.Palette, i), rw * .9f); }); } }); }
                 m.Box(o.X, o.Y, 30, rw * 3.4f, 6, 6, m.C(0xFFD54Fu, .7f));
             }
         });
         S<LiveFrameParameter>(d, (p, c, m) => // ライブ配信の枠: 上の LIVE 札と視聴者数、下のタイトルの帯、右のコメント欄の窓に流れるコメント
         {
             UseFont(m, p.Font); var ac = m.C(p.Accent); float cw = p.ShowChat ? m.W * c.F(p.ChatWidth) / 100 : 0;
-            m.Box(-m.W / 2 + 120, -m.H / 2 + 60, 0, 160, 60, 30, ac, .3f); m.Text("LIVE", 40, -m.W / 2 + 120, -m.H / 2 + 60, 16, 3, W); m.Ball(-m.W / 2 + 60, -m.H / 2 + 60, 18, 8, m.C(0xFFFFFFu, MathF.Sin(m.Now * 4) > 0 ? 1 : .3f));
-            m.Box(-m.W / 2 + 330, -m.H / 2 + 60, 0, 220, 60, 20, m.C(0x000000u, .6f), .3f); m.Text($"👁 {(int)(c.F(p.Viewers) + m.Now * c.F(p.ViewerGrowth))}", 34, -m.W / 2 + 330, -m.H / 2 + 60, 12, 2, W);
-            float t = c.F(p.StartMinutes) * 60 + m.Now; m.Text($"{(int)t / 3600}:{(int)t / 60 % 60:00}:{(int)t % 60:00}", 30, -m.W / 2 + 560, -m.H / 2 + 60, 0, 2, W);
-            m.Box(-cw / 2, m.H / 2 - 70, 0, m.W - cw, 140, 20, m.C(0x000000u, .65f), .05f); m.Disc(-m.W / 2 + 80, m.H / 2 - 70, 14, 46, 46, 10, ac); m.Text(p.Channel, 34, -m.W / 2 + 330, m.H / 2 - 100, 14, 2, m.C(0xFFFFFFu, .8f)); m.Text(p.StreamTitle, 44, -cw / 2 + 60, m.H / 2 - 50, 14, 3, W, m.W - cw - 260);
-            if (p.ShowChat) { float x = m.W / 2 - cw / 2; m.Box(x, 0, -10, cw, m.H, 20, m.C(0x111318u, .85f), .02f); var cm = SplitLines(p.Comments); int shown = Math.Min(cm.Count, (int)(m.Now / MathF.Max(.2f, c.F(p.ChatInterval))) + 1); for (int i = 0; i < Math.Min(shown, 12); i++) { int idx = shown - 1 - i; var kv = cm[idx].Split(':', 2); float y = m.H / 2 - 220 - i * 80; m.Text(kv[0], 26, x - cw / 2 + 80, y, 6, 2, Pal(m, idx), 140); m.Text(kv.Length > 1 ? kv[1] : "", 30, x + 60, y, 6, 2, W, cw - 180); } }
+            m.Box(-m.W / 2 + 120, -m.H / 2 + 60, 0, 160, 60, 30, ac, .3f); m.Text("LIVE", 40, -m.W / 2 + 120, -m.H / 2 + 60, 16, 3, m.A(W)); m.Ball(-m.W / 2 + 60, -m.H / 2 + 60, 18, 8, m.C(0xFFFFFFu, MathF.Sin(m.Now * 4) > 0 ? 1 : .3f));
+            m.Box(-m.W / 2 + 330, -m.H / 2 + 60, 0, 220, 60, 20, m.C(0x000000u, .6f), .3f); m.Text($"👁 {(int)(c.F(p.Viewers) + m.Now * c.F(p.ViewerGrowth))}", 34, -m.W / 2 + 330, -m.H / 2 + 60, 12, 2, m.A(W));
+            float t = c.F(p.StartMinutes) * 60 + m.Now; m.Text($"{(int)t / 3600}:{(int)t / 60 % 60:00}:{(int)t % 60:00}", 30, -m.W / 2 + 560, -m.H / 2 + 60, 0, 2, m.A(W));
+            m.Box(-cw / 2, m.H / 2 - 70, 0, m.W - cw, 140, 20, m.C(0x000000u, .65f), .05f); m.Disc(-m.W / 2 + 80, m.H / 2 - 70, 14, 46, 46, 10, ac); m.Text(p.Channel, 34, -m.W / 2 + 330, m.H / 2 - 100, 14, 2, m.C(0xFFFFFFu, .8f)); m.Text(p.StreamTitle, 44, -cw / 2 + 60, m.H / 2 - 50, 14, 3, m.A(W), m.W - cw - 260);
+            if (p.ShowChat) { float x = m.W / 2 - cw / 2; m.Box(x, 0, -10, cw, m.H, 20, m.C(0x111318u, .85f), .02f); var cm = SplitLines(p.Comments); int shown = Math.Min(cm.Count, (int)(m.Now / MathF.Max(.2f, c.F(p.ChatInterval))) + 1); for (int i = 0; i < Math.Min(shown, 12); i++) { int idx = shown - 1 - i; var kv = cm[idx].Split(':', 2); float y = m.H / 2 - 220 - i * 80; m.Text(kv[0], 26, x - cw / 2 + 80, y, 6, 2, Pal(m, idx), 140); m.Text(kv.Length > 1 ? kv[1] : "", 30, x + 60, y, 6, 2, m.A(W), cw - 180); } }
         });
         S<DonationParameter>(d, (p, c, m) => // 投げ銭: 金額で色の変わる厚いカードが落ちてきて、名前・金額・メッセージを表示
         {
@@ -208,13 +208,13 @@ internal static partial class Models3D
             m.Move(0, -400 * (1 - k), () => m.Pitch(o.X, o.Y, 0, (1 - k) * 1.2f, () =>
             {
                 m.Box(o.X, o.Y - 50, 0, w, 100, 30, m.C(Sculpt.Dark(col, .8f), 1), .12f); m.Box(o.X, o.Y + 70, 0, w, 140, 30, col, .12f);
-                m.Disc(o.X - w / 2 + 60, o.Y - 50, 18, 36, 36, 10, m.C(0xFFFFFFu, .8f)); m.Text(p.Sender, 34, o.X - w / 2 + 260, o.Y - 70, 18, 2, m.C(0xFFFFFFu, .85f)); m.Text($"{p.Currency}{amt:N0}", 44, o.X - w / 2 + 260, o.Y - 25, 18, 3, W);
-                m.Text(p.Message, 34, o.X, o.Y + 70, 18, 2, W, w - 60);
+                m.Disc(o.X - w / 2 + 60, o.Y - 50, 18, 36, 36, 10, m.C(0xFFFFFFu, .8f)); m.Text(p.Sender, 34, o.X - w / 2 + 260, o.Y - 70, 18, 2, m.C(0xFFFFFFu, .85f)); m.Text($"{p.Currency}{amt:N0}", 44, o.X - w / 2 + 260, o.Y - 25, 18, 3, m.A(W));
+                m.Text(p.Message, 34, o.X, o.Y + 70, 18, 2, m.A(W), w - 60);
             }));
         });
         S<SnsPostParameter>(d, (p, c, m) => // SNS投稿: 丸いアイコン・名前・本文の厚いカード、いいねで跳ねるハートと増える数
         {
-            var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); float w = c.F(p.CardWidth), h = 520, k = Ease(Math.Clamp(m.Now / .4f, 0, 1)); bool liked = m.Now >= c.F(p.LikeAt); var bg = p.Dark ? m.C(0x15202Bu) : W; var tc = p.Dark ? W : m.C(0x0F1419u);
+            var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); float w = c.F(p.CardWidth), h = 520, k = Ease(Math.Clamp(m.Now / .4f, 0, 1)); bool liked = m.Now >= c.F(p.LikeAt); var bg = p.Dark ? m.C(0x15202Bu) : m.A(W); var tc = p.Dark ? m.A(W) : m.C(0x0F1419u);
             m.Scale(o.X, o.Y, 0, k, () =>
             {
                 m.Box(o.X, o.Y, 0, w, h, 24, bg, .08f); m.Ball(o.X - w / 2 + 90, o.Y - h / 2 + 90, 14, 50, 50, 14, m.C(p.IconColor));
@@ -226,7 +226,7 @@ internal static partial class Models3D
         });
         S<SearchBarParameter>(d, (p, c, m) => // 検索バー: 丸い厚い検索欄に1文字ずつ打たれる文字と点滅するカーソル、下に開く候補の板
         {
-            var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); float w = c.F(p.BarWidth), h = 110; int n = Math.Min(p.Query.Length, (int)(m.Now * c.F(p.TypeSpeed))); var bg = p.Dark ? m.C(0x303134u) : W; var tc = p.Dark ? W : m.C(0x202124u);
+            var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); UseFont(m, p.Font); float w = c.F(p.BarWidth), h = 110; int n = Math.Min(p.Query.Length, (int)(m.Now * c.F(p.TypeSpeed))); var bg = p.Dark ? m.C(0x303134u) : m.A(W); var tc = p.Dark ? m.A(W) : m.C(0x202124u);
             m.Box(o.X, o.Y, 0, w, h, 30, bg, .48f); m.Torus(o.X - w / 2 + 70, o.Y - 6, 18, 18, 4, m.C(0x9AA0A6u)); m.Limb(o.X - w / 2 + 82, o.Y + 8, 18, o.X - w / 2 + 96, o.Y + 22, 18, 4, 4, m.C(0x9AA0A6u));
             string s = p.Query[..n]; float tw = s.Length * 44; m.Text(s, 44, o.X - w / 2 + 120 + tw / 2, o.Y, 18, 2, tc); if (MathF.Sin(m.Now * 8) > 0) m.Box(o.X - w / 2 + 125 + tw, o.Y, 18, 3, 50, 2, m.C(p.Accent));
             if (n > 0) { var sg = SplitLines(p.Suggestions); float sh = sg.Count * 80 + 20; m.Box(o.X, o.Y + h / 2 + sh / 2, -10, w, sh, 20, bg, .08f); for (int i = 0; i < sg.Count; i++) m.Text(sg[i], 36, o.X - w / 2 + 120 + sg[i].Length * 18, o.Y + h / 2 + 50 + i * 80, 6, 2, tc); }
@@ -257,7 +257,7 @@ internal static partial class Models3D
                 switch (p.Kind)
                 {
                     case TearKind.Single: { float f = Frac(m.Now * .6f); float y = e.Y + f * 260; m.Lathe(e.X, 40, col, 0, y - s * .5f, s * .25f, y, s * .3f, y + s * .2f, 0, y + s * .35f); } break;
-                    case TearKind.Teary: m.Ball(e.X, e.Y + s * .2f, 40, s * 1.1f, s * .3f, s * .3f, m.C(p.Color, .7f)); m.Ball(e.X - s * .3f, e.Y + s * .1f, 50, s * .12f, W); break;
+                    case TearKind.Teary: m.Ball(e.X, e.Y + s * .2f, 40, s * 1.1f, s * .3f, s * .3f, m.C(p.Color, .7f)); m.Ball(e.X - s * .3f, e.Y + s * .1f, 50, s * .12f, m.A(W)); break;
                     default: { var pts = new List<Vector3>(); for (int i = 0; i <= 10; i++) { float f = i / 10f; pts.Add(V3(e.X + side * f * 30 + MathF.Sin(m.Now * 10 + i) * 4, e.Y + f * c.F(p.StreamLength), 40 + f * 20)); } m.Tube(pts, s * .25f, col); for (int i = 0; i < 4; i++) { float f = Frac(m.Now * 2 + i / 4f); m.Ball(e.X + side * (30 + f * 80), e.Y + c.F(p.StreamLength) + f * 60 - 200 * f * (1 - f), 50, s * .15f, col); } } break;
                 }
             }
@@ -292,9 +292,9 @@ internal static partial class Models3D
             float bz = -1390; m.Box(m.W * .3f, -m.H * .12f, bz, 520, 380, 4, Dm(m.C(sky)), .01f); RectBars(m, m.W * .3f, -m.H * .12f, bz + 10, 520, 380, 20, Dm(m.C(0xECEFF1u))); m.Box(m.W * .3f, -m.H * .12f, bz + 10, 14, 380, 14, Dm(m.C(0xECEFF1u)), .1f);
             switch (p.Room)
             {
-                case RoomKind.Classroom: m.Box(-m.W * .15f, -m.H * .1f, bz + 10, 800, 360, 20, Dm(m.C(0x24493Au)), .02f); RectBars(m, -m.W * .15f, -m.H * .1f, bz + 22, 800, 360, 20, Dm(m.C(0x8D5A2Bu))); m.Text(p.BoardText, 60, -m.W * .15f, -m.H * .1f, bz + 30, 2, Dm(W)); for (int r = 0; r < 2; r++) for (int i = -2; i <= 2; i++) { float x = i * 330, z = -500 + r * 380; m.Box(x, m.H / 2 - 180, z, 220, 16, 150, Dm(m.C(0xD7B98Eu)), .1f); foreach (int a in Sides) foreach (int b in Sides) m.Box(x + a * 95, m.H / 2 - 90, z + b * 60, 10, 180, 10, Dm(m.C(0x9E9E9Eu))); } break;
-                case RoomKind.Office: for (int i = -1; i <= 1; i++) { float x = i * 520; m.Box(x, m.H / 2 - 190, -400, 400, 20, 220, Dm(m.C(0xECEFF1u)), .05f); m.Box(x, m.H / 2 - 290, -460, 220, 140, 14, Dm(K), .1f); } m.Box(-m.W * .4f, 0, -1100, 300, m.H * .9f, 300, Dm(m.C(0x8D6E63u)), .02f); break;
-                case RoomKind.Bedroom: m.Box(-m.W * .15f, m.H / 2 - 120, -700, 900, 160, 600, Dm(m.C(0xF8BBD0u)), .2f); m.Box(-m.W * .15f - 380, m.H / 2 - 260, -700, 80, 400, 640, Dm(m.C(0x8D6E63u)), .05f); m.Ball(-m.W * .15f - 250, m.H / 2 - 230, -700, 110, 50, 180, Dm(W)); break;
+                case RoomKind.Classroom: m.Box(-m.W * .15f, -m.H * .1f, bz + 10, 800, 360, 20, Dm(m.C(0x24493Au)), .02f); RectBars(m, -m.W * .15f, -m.H * .1f, bz + 22, 800, 360, 20, Dm(m.C(0x8D5A2Bu))); m.Text(p.BoardText, 60, -m.W * .15f, -m.H * .1f, bz + 30, 2, Dm(m.A(W))); for (int r = 0; r < 2; r++) for (int i = -2; i <= 2; i++) { float x = i * 330, z = -500 + r * 380; m.Box(x, m.H / 2 - 180, z, 220, 16, 150, Dm(m.C(0xD7B98Eu)), .1f); foreach (int a in Sides) foreach (int b in Sides) m.Box(x + a * 95, m.H / 2 - 90, z + b * 60, 10, 180, 10, Dm(m.C(0x9E9E9Eu))); } break;
+                case RoomKind.Office: for (int i = -1; i <= 1; i++) { float x = i * 520; m.Box(x, m.H / 2 - 190, -400, 400, 20, 220, Dm(m.C(0xECEFF1u)), .05f); m.Box(x, m.H / 2 - 290, -460, 220, 140, 14, Dm(m.A(K)), .1f); } m.Box(-m.W * .4f, 0, -1100, 300, m.H * .9f, 300, Dm(m.C(0x8D6E63u)), .02f); break;
+                case RoomKind.Bedroom: m.Box(-m.W * .15f, m.H / 2 - 120, -700, 900, 160, 600, Dm(m.C(0xF8BBD0u)), .2f); m.Box(-m.W * .15f - 380, m.H / 2 - 260, -700, 80, 400, 640, Dm(m.C(0x8D6E63u)), .05f); m.Ball(-m.W * .15f - 250, m.H / 2 - 230, -700, 110, 50, 180, Dm(m.A(W))); break;
                 default: m.Box(-m.W * .1f, m.H / 2 - 120, -900, 900, 160, 320, Dm(m.C(0x5C6BC0u)), .3f); m.Box(-m.W * .1f, m.H / 2 - 260, -1040, 900, 200, 80, Dm(m.C(0x5C6BC0u)), .3f); m.Box(-m.W * .1f, m.H / 2 - 60, -400, 500, 20, 260, Dm(m.C(0x8D6E63u)), .1f); break;
             }
             m.Box(0, -m.H / 2 + 30, -700, 300, 20, 120, Dm(m.C(0xFFFDE7u)), .3f);
@@ -336,7 +336,7 @@ internal static partial class Models3D
         {
             var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); float r = c.F(p.Radius), sp = c.F(p.Speed) / 100;
             m.Box(0, 0, -1600, m.W * 3, m.H * 3, 10, m.C(0x02030Au), .01f);
-            Low(m, () => { for (int i = 0; i < Math.Min(p.StarCount, 300); i++) { float x = Cyc((R(p.Seed, i) - .5f) * m.W * 2 - m.Now * 200 * sp * (.3f + R(p.Seed, i, 2)), m.W * 2) - m.W; m.Limb(x, (R(p.Seed, i, 1) - .5f) * m.H * 2, -1500, x + 20 * sp, (R(p.Seed, i, 1) - .5f) * m.H * 2, -1500, 3, 2, W); } }, 4);
+            Low(m, () => { for (int i = 0; i < Math.Min(p.StarCount, 300); i++) { float x = Cyc((R(p.Seed, i) - .5f) * m.W * 2 - m.Now * 200 * sp * (.3f + R(p.Seed, i, 2)), m.W * 2) - m.W; m.Limb(x, (R(p.Seed, i, 1) - .5f) * m.H * 2, -1500, x + 20 * sp, (R(p.Seed, i, 1) - .5f) * m.H * 2, -1500, 3, 2, m.A(W)); } }, 4);
             if (p.Planet) { float px = m.W * .6f - Cyc(m.Now * 20 * sp, m.W * 2); m.Ball(px, m.H * .2f, -1200, 500, m.C(p.PlanetColor)); m.Ball(px, m.H * .2f, -1210, 540, m.C(0x88CCFFu, .15f)); }
             if (p.Wall) { var wc = m.C(p.WallColor); var pts = new List<Vector2>(); for (int i = 0; i <= 48; i++) { float a = i * MathF.Tau / 48; pts.Add(new Vector2(o.X + MathF.Cos(a) * r, o.Y + MathF.Sin(a) * r)); } m.Box(o.X - r - m.W, 0, 0, m.W * 2, m.H * 3, 60, wc, .01f); m.Box(o.X + r + m.W, 0, 0, m.W * 2, m.H * 3, 60, wc, .01f); m.Box(o.X, o.Y - r - m.H, 0, r * 2, m.H * 2, 60, wc, .01f); m.Box(o.X, o.Y + r + m.H, 0, r * 2, m.H * 2, 60, wc, .01f); foreach (int a in Sides) foreach (int b in Sides) m.Slab(-30, 60, wc, o.X + a * r, o.Y + b * r, o.X + a * r, o.Y, o.X + a * r * .7f, o.Y + b * r * .7f, o.X, o.Y + b * r); }
             m.Torus(o.X, o.Y, 30, r, 40, m.C(0x78909Cu)); for (int i = 0; i < 12; i++) { float a = i * MathF.Tau / 12; m.Ball(o.X + MathF.Cos(a) * r, o.Y + MathF.Sin(a) * r, 70, 12, m.C(0xB0BEC5u)); }
@@ -346,11 +346,11 @@ internal static partial class Models3D
         {
             uint leaf = p.Season switch { TreeSeason.Autumn => 0xE65100u, TreeSeason.Green => 0x43A047u, TreeSeason.Ginkgo => 0xFBC02Du, _ => 0xF8BBD0u };
             float vy = (c.F(p.VanishY) / 100 - .5f) * m.H, sp = c.F(p.Speed) * 4, off = Cyc(m.Now * sp, 300);
-            SkyBands(m, m.C(p.SkyColor), m.C(Sculpt.Mix(m.C(p.SkyColor), W, .5f), 1), -3000, 6);
+            SkyBands(m, m.C(p.SkyColor), m.C(Sculpt.Mix(m.C(p.SkyColor), m.A(W), .5f), 1), -3000, 6);
             m.Box(0, m.H / 2 + 10, -1500, 700, 20, 3200, m.C(0xBCAAA4u), .01f); foreach (int s in Sides) m.Box(s * 900, m.H / 2 + 10, -1500, 1100, 20, 3200, m.C(0x7CB342u), .01f);
             for (int i = 0; i < 12; i++)
             {
-                float z = 200 - i * 300 + off; foreach (int s in Sides) { float x = s * 600; m.Tube(new List<Vector3> { V3(x, m.H / 2, z), V3(x * .95f, 0, z), V3(x * .6f, -m.H * .5f, z) }, 26, m.C(0x4E342Eu)); for (int k = 0; k < 4; k++) m.Ball(x * (.4f + .2f * k), -m.H * .45f - MathF.Sin(k) * 60, z + (k - 1.5f) * 60, 200, 140, 160, m.C(Sculpt.Mix(m.C(leaf), W, R(i, k + s) * .3f), 1)); }
+                float z = 200 - i * 300 + off; foreach (int s in Sides) { float x = s * 600; m.Tube(new List<Vector3> { V3(x, m.H / 2, z), V3(x * .95f, 0, z), V3(x * .6f, -m.H * .5f, z) }, 26, m.C(0x4E342Eu)); for (int k = 0; k < 4; k++) m.Ball(x * (.4f + .2f * k), -m.H * .45f - MathF.Sin(k) * 60, z + (k - 1.5f) * 60, 200, 140, 160, m.C(Sculpt.Mix(m.C(leaf), m.A(W), R(i, k + s) * .3f), 1)); }
             }
             Low(m, () => { for (int i = 0; i < Math.Min(p.Petals, 140); i++) { float y = -m.H / 2 + Cyc(m.Now * 80 + R(p.Seed, i) * m.H, m.H), x = (R(p.Seed, i, 1) - .5f) * m.W + MathF.Sin(m.Now + i) * 40, z = -1500 + R(p.Seed, i, 2) * 1600; Petal(m, x, y, z, 14, m.Now * 2 + i, m.C(leaf)); } }, 6);
             m.Ball(0, vy, -3000, 50, m.C(0xFFFFFFu, .5f));
@@ -372,7 +372,7 @@ internal static partial class Models3D
             }
             if (p.OuterFrame) RectBars(m, 0, 0, 10, m.W - lw, m.H - lw, lw, lc);
             var labs = p.Labels.Split(',', '、', '\n').Select(s => s.Trim()).ToList();
-            for (int i = 0; i < cells.Count && i < labs.Count; i++) { if (labs[i].Length == 0) continue; float w = labs[i].Length * 44 + 40; m.Box(cells[i].X + w / 2 + 30, cells[i].Y + 60, 20, w, 64, 20, m.C(p.LabelColor), .3f); m.Text(labs[i], 40, cells[i].X + w / 2 + 30, cells[i].Y + 60, 32, 2, W); }
+            for (int i = 0; i < cells.Count && i < labs.Count; i++) { if (labs[i].Length == 0) continue; float w = labs[i].Length * 44 + 40; m.Box(cells[i].X + w / 2 + 30, cells[i].Y + 60, 20, w, 64, 20, m.C(p.LabelColor), .3f); m.Text(labs[i], 40, cells[i].X + w / 2 + 30, cells[i].Y + 60, 32, 2, m.A(W)); }
         });
         S<CinemascopeParameter>(d, (p, c, m) => // シネマスコープ: 上下から閉じてくる厚い黒い帯
         {

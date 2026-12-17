@@ -25,10 +25,10 @@ internal static partial class Models3D
         QS(d, typeof(SummerCalendarParameter), (p, m, t, v, v2) => // 夏休みの日めくり: 青空と入道雲、めくれていく日めくり
         {
             SkyWall(m, m.C(0x2E9BFF), m.C(0xBFE6FF), -900);
-            for (int i = 0; i < 10; i++) { float f = i / 9f; m.Ball(m.W * .2f + (DrawKit.H(p.Seed, i) - .5f) * 500, m.H * .1f - f * 400, -800, 150 * (1 - f * .4f), W); }
+            for (int i = 0; i < 10; i++) { float f = i / 9f; m.Ball(m.W * .2f + (DrawKit.H(p.Seed, i) - .5f) * 500, m.H * .1f - f * 400, -800, 150 * (1 - f * .4f), m.A(W)); }
             float fl = (m.Now * .7f) % 1;
-            m.Box(-m.W * .2f, 0, 0, 360, 420, 50, W, .05f); m.Box(-m.W * .2f, -170, 10, 360, 80, 54, m.C(p.Color1), .1f);
-            m.Text(Str(p), 160, -m.W * .2f, 40, 26, 8, K);
+            m.Box(-m.W * .2f, 0, 0, 360, 420, 50, m.A(W), .05f); m.Box(-m.W * .2f, -170, 10, 360, 80, 54, m.C(p.Color1), .1f);
+            m.Text(Str(p), 160, -m.W * .2f, 40, 26, 8, m.A(K));
             m.Pitch(-m.W * .2f, -130, 28, -MathF.PI * fl, () => m.Box(-m.W * .2f, 40, 28, 350, 340, 3, m.C(0xFFFFFF, 1 - fl), .02f));
         });
         QS(d, typeof(SportsDayParameter), (p, m, t, v, v2) => // 運動会: 奥へわたる万国旗の綱と、手前のピストルと煙
@@ -39,14 +39,14 @@ internal static partial class Models3D
                 m.Tube(rope, 2, m.C(0x555555));
                 for (int i = 1; i < 20; i++) { var q = rope[i]; float sw = MathF.Sin(m.Now * 4 + i) * .2f; m.Pitch(q.X, q.Y, q.Z, sw, () => m.Tri3D(new(q.X - 30, q.Y, q.Z), new(q.X + 30, q.Y, q.Z), new(q.X, q.Y + 60, q.Z), Pal(m, i + r))); }
             }
-            m.Box(m.W * .25f, m.H * .2f, 100, 160, 50, 40, K, .3f); m.Box(m.W * .25f - 40, m.H * .2f + 50, 100, 40, 90, 40, K, .3f);
+            m.Box(m.W * .25f, m.H * .2f, 100, 160, 50, 40, m.A(K), .3f); m.Box(m.W * .25f - 40, m.H * .2f + 50, 100, 40, 90, 40, m.A(K), .3f);
             float f = (m.Now * .5f) % 1; m.Ball(m.W * .25f + 120 + 100 * f, m.H * .2f - 40 * f, 100, 30 + 60 * f, m.C(0xFFFFFF, .6f * (1 - f)));
         });
         Q(d, typeof(NewYearHagoitaParameter), (p, m, t, v, v2) => // 羽子板: 厚い板の羽子板と柄、飛ぶ羽根(玉と羽)
         {
-            m.Turn(0, 0, -.3f, () => { m.Box(0, -80, 0, 260, 400, 24, m.C(p.Color1), .3f); m.Box(0, 170, 0, 70, 140, 24, m.C(0xC8A070), .3f); m.Text(Str(p), 60, 0, -80, 14, 4, W, 220); });
+            m.Turn(0, 0, -.3f, () => { m.Box(0, -80, 0, 260, 400, 24, m.C(p.Color1), .3f); m.Box(0, 170, 0, 70, 140, 24, m.C(0xC8A070), .3f); m.Text(Str(p), 60, 0, -80, 14, 4, m.A(W), 220); });
             float f = (m.Now * .6f) % 1, x = 200 + 200 * f, y = -300 + 200 * MathF.Sin(f * MathF.PI);
-            m.Ball(x, y, 40, 22, K); foreach (int s in Sides) m.Limb(x, y, 40, x + s * 20, y - 60, 40, 8, 2, Pal(m, s + 2));
+            m.Ball(x, y, 40, 22, m.A(K)); foreach (int s in Sides) m.Limb(x, y, 40, x + s * 20, y - 60, 40, 8, 2, Pal(m, s + 2));
         });
         Q(d, typeof(TreeLightUpParameter), (p, m, t, v, v2) => // クリスマスツリー: 段の円すい、点いていく電球の玉、てっぺんの星
         {
@@ -65,11 +65,11 @@ internal static partial class Models3D
         QS(d, typeof(SnowFestivalParameter), (p, m, t, v, v2) => // かまくら: 雪の地面、半球のかまくらと入口の灯り、降る雪
         {
             SkyWall(m, m.C(0x2A3A60), m.C(0x6A7AA0), -1500);
-            m.Quad3D(new(-m.W, m.H * .2f, -1500), new(m.W, m.H * .2f, -1500), new(m.W, m.H * .2f, 400), new(-m.W, m.H * .2f, 400), W);
+            m.Quad3D(new(-m.W, m.H * .2f, -1500), new(m.W, m.H * .2f, -1500), new(m.W, m.H * .2f, 400), new(-m.W, m.H * .2f, 400), m.A(W));
             var prof = new List<Vector2>(); for (int i = 0; i <= 10; i++) { float a0 = i / 10f * 1.5708f; prof.Add(new(MathF.Sin(a0) * 300, m.H * .2f - MathF.Cos(a0) * 240)); }
-            m.Lathe(0, -400, W, prof);
+            m.Lathe(0, -400, m.A(W), prof);
             m.Disc(0, m.H * .2f - 70, -100, 90, 80, 10, m.C(0xFFB74D), .5f);
-            for (int i = 0; i < 40; i++) { float y = ((DrawKit.H(p.Seed, i) * m.H + m.Now * 60) % m.H) - m.H / 2; m.Ball((DrawKit.H(p.Seed, i, 1) - .5f) * m.W, y, (DrawKit.H(p.Seed, i, 2) - .5f) * 800, 6, W); }
+            for (int i = 0; i < 40; i++) { float y = ((DrawKit.H(p.Seed, i) * m.H + m.Now * 60) % m.H) - m.H / 2; m.Ball((DrawKit.H(p.Seed, i, 1) - .5f) * m.W, y, (DrawKit.H(p.Seed, i, 2) - .5f) * 800, 6, m.A(W)); }
         });
         Q(d, typeof(CarnationMothersDayParameter), (p, m, t, v, v2) => // カーネーション: ふりふりの花びらの花、茎と葉、リボンの札
         {
@@ -109,6 +109,7 @@ internal static partial class Models3D
         });
         QS(d, typeof(TeleportBeamParameter), (p, m, t, v, v2) => // 転送ビーム: 上から降りる光の柱と、上へ消えていく光の粒
         {
+            float beam = MathF.Sin(MathF.Min(1, Math.Clamp(t / 1.6f, 0, 1) * 1.2f) * MathF.PI); if (beam <= .003f) return; m.Al *= beam;   // 2Dと同じく、光って消える
             float k = In(m, 0, 1.5f);
             m.Cyl(0, -m.H / 4, 0, 150, m.H * 1.5f, m.C(p.Color1, .25f), .05f); m.Cyl(0, -m.H / 4, 0, 60, m.H * 1.5f, m.C(0xFFFFFF, .4f), .05f);
             for (int i = 0; i < 40; i++) { float ag = DrawKit.H(p.Seed, i) * MathF.Tau, r = 140 * DrawKit.H(p.Seed, i, 1), y = m.H / 3 - ((k * 600 + DrawKit.H(p.Seed, i, 2) * 600) % 900); m.Ball(MathF.Cos(ag) * r, y, MathF.Sin(ag) * r, 6, m.C(p.Color1)); }
@@ -163,7 +164,7 @@ internal static partial class Models3D
         Q(d, typeof(ColorFocusLinesParameter), (p, m, t, v, v2) => // 色つき集中線: 中心に向かって奥へすぼまる、回る色の三角の板
         {
             int n = Math.Max(16, p.Count); float rot = m.Now * .3f, R = 1400;
-            for (int i = 0; i < n; i++) { float a0 = rot + i * MathF.Tau / n, w = .02f + .02f * DrawKit.H(p.Seed, i); m.Tri3D(new(MathF.Cos(a0 - w) * R, MathF.Sin(a0 - w) * R, 0), new(MathF.Cos(a0 + w) * R, MathF.Sin(a0 + w) * R, 0), new(MathF.Cos(a0) * 200, MathF.Sin(a0) * 200, -600), Pal(m, i)); }
+            for (int i = 0; i < n; i++) { float a0 = rot + i * MathF.Tau / n, w = .02f + .02f * DrawKit.H(p.Seed, i); m.Tri3D(new(MathF.Cos(a0 - w) * R, MathF.Sin(a0 - w) * R, 0), new(MathF.Cos(a0 + w) * R, MathF.Sin(a0 + w) * R, 0), new(MathF.Cos(a0) * 200, MathF.Sin(a0) * 200, -600), i % 2 == 0 ? m.C(p.Color1) : m.C(p.Color2)); }
         });
         QS(d, typeof(NeonRainStreetParameter), (p, m, t, v, v2) => // 雨のネオン街: 奥へ続く両側のビルと光る看板、ぬれた地面、雨
         {
@@ -175,7 +176,7 @@ internal static partial class Models3D
         QS(d, typeof(ClassroomParameter), (p, m, t, v, v2) => // 教室: 奥の壁の黒板と文字、窓、床に並ぶ机と椅子
         {
             Room(m, m.C(0xF2EAD8), m.C(0xC8A070));
-            m.Box(0, -m.H * .15f, -1390, m.W * .7f, m.H * .4f, 20, m.C(0x2F5D44), .02f); m.Text(Str(p), 80, 0, -m.H * .15f, -1375, 4, W, m.W * .65f);
+            m.Box(0, -m.H * .15f, -1390, m.W * .7f, m.H * .4f, 20, m.C(0x2F5D44), .02f); m.Text(Str(p), 80, 0, -m.H * .15f, -1375, 4, m.A(W), m.W * .65f);
             for (int i = 0; i < 3; i++) m.Box(m.W * .6f - 5, -m.H * .1f, -1000 + i * 400, 10, m.H * .35f, 300, m.C(0xBFE6FF), .02f);
             for (int r = 0; r < 3; r++) for (int c = -2; c <= 2; c++) { float x = c * 280, z = -800 + r * 330, y = m.H * .55f; m.Box(x, y - 160, z, 180, 14, 120, m.C(0xC8A070), .1f); foreach (int sx in Sides) foreach (int sz in Sides) m.Limb(x + sx * 80, y - 150, z + sz * 50, x + sx * 80, y, z + sz * 50, 4, 4, m.C(0x8A95A0)); m.Box(x, y - 110, z + 120, 120, 12, 100, m.C(0xC8A070), .1f); }
         });
@@ -184,7 +185,7 @@ internal static partial class Models3D
             Room(m, m.C(0xE8ECEF), m.C(0x9AA3AD));
             m.Box(0, -m.H * .2f, -1390, m.W * .8f, m.H * .4f, 10, m.C(0xBFE6FF), .02f);
             m.Box(0, m.H * .25f, -300, 900, 30, 400, m.C(0xD9C3A0), .05f);
-            m.Box(-150, m.H * .1f, -400, 300, 200, 20, K, .05f); m.Box(-150, m.H * .1f, -388, 280, 180, 4, m.C(p.Color1), .05f);
+            m.Box(-150, m.H * .1f, -400, 300, 200, 20, m.A(K), .05f); m.Box(-150, m.H * .1f, -388, 280, 180, 4, m.C(p.Color1), .05f);
             m.Lathe(400, -300, m.C(0xA85E38), 0, m.H * .25f - 15, 60, m.H * .25f - 15, 80, m.H * .25f - 120, 0, m.H * .25f - 120);
             for (int i = -3; i <= 3; i++) m.Turn(400, m.H * .25f - 120, i * .35f, () => m.Ball(400, m.H * .25f - 220, -300, 26, 100, 10, m.C(0x3B8F4B)));
         });
@@ -195,7 +196,7 @@ internal static partial class Models3D
             m.Box(0, -m.H * .25f, -595, m.W * .9f, 80, 20, m.C(p.Color1), .05f);
             m.Box(0, m.H * .05f, -595, m.W * .8f, m.H * .4f, 6, m.C(0xFFF8E0, .9f), .02f);
             m.Quad3D(new(-m.W, m.H * .35f, -600), new(m.W, m.H * .35f, -600), new(m.W, m.H * .35f, 400), new(-m.W, m.H * .35f, 400), m.C(0x303038));
-            for (int i = -3; i <= 3; i++) m.Box(i * 300, m.H * .35f - 2, -100, 10, 4, 600, W, .3f);
+            for (int i = -3; i <= 3; i++) m.Box(i * 300, m.H * .35f - 2, -100, 10, 4, 600, m.A(W), .3f);
         });
         QS(d, typeof(GameCenterParameter), (p, m, t, v, v2) => // ゲームセンター: 暗い部屋、並ぶ筐体の箱と光る画面
         {
@@ -205,7 +206,7 @@ internal static partial class Models3D
         QS(d, typeof(InfirmaryRoomParameter), (p, m, t, v, v2) => // 保健室: 白い部屋、カーテンで仕切ったベッド、窓
         {
             Room(m, m.C(0xF5F7F8), m.C(0xD8DEE3));
-            m.Box(-m.W * .2f, m.H * .3f, -800, 700, 120, 400, W, .2f); m.Box(-m.W * .2f - 300, m.H * .2f, -800, 150, 60, 380, m.C(0xFFFFFF), .4f);
+            m.Box(-m.W * .2f, m.H * .3f, -800, 700, 120, 400, m.A(W), .2f); m.Box(-m.W * .2f - 300, m.H * .2f, -800, 150, 60, 380, m.C(0xFFFFFF), .4f);
             for (int i = 0; i < 8; i++) m.Cyl(m.W * .1f + i * 60, 0, -800 + MathF.Sin(i) * 30, 30, m.H * .9f, m.C(p.Color1, .7f), .1f);
             m.Box(m.W * .4f, -m.H * .1f, -1390, 500, 400, 10, m.C(0xBFE6FF), .02f);
         });
@@ -231,22 +232,22 @@ internal static partial class Models3D
             for (int i = 0; i <= 60; i++) { float x = -600 + 1200 * i / 60f, z = x / 200; pts.Add(new(x, 200 - 380 * MathF.Exp(-z * z / 2) * Ease(In(m, .2f, 1)))); }
             pts.RemoveAt(0); pts.RemoveAt(0); pts.Insert(0, new(-600, 200)); pts.Add(new(600, 200));
             m.Slab(pts, 0, 120, m.C(p.Color1, .85f));
-            m.Limb(0, 200, 70, 0, -200, 70, 3, 3, W); m.Limb(-650, 200, 0, 650, 200, 0, 3, 3, W);
+            m.Limb(0, 200, 70, 0, -200, 70, 3, 3, m.A(W)); m.Limb(-650, 200, 0, 650, 200, 0, 3, 3, m.A(W));
         });
         Q(d, typeof(HistogramParameter), (p, m, t, v, v2) => // ヒストグラム: すき間なく並ぶ、高さの違う立体の柱
         {
             var vals = Nums(p); if (vals.Count == 0) vals = [.. Enumerable.Range(0, 9).Select(i => 10 + 40 * MathF.Exp(-(i - 4) * (i - 4) / 6f))];
             float mx = MathF.Max(1, vals.Max()), bw = 1100f / vals.Count, k = Ease(In(m, .2f, 1));
             for (int i = 0; i < vals.Count; i++) { float hh = 500 * vals[i] / mx * k; m.Box(-550 + bw * (i + .5f), 250 - hh / 2, 0, bw - 2, hh, 160, m.C(p.Color1), .02f); }
-            m.Limb(-600, 250, 0, 600, 250, 0, 3, 3, W);
+            m.Limb(-600, 250, 0, 600, 250, 0, 3, 3, m.A(W));
         });
         QS(d, typeof(BoxPlotParameter), (p, m, t, v, v2) => // 箱ひげ図: 並ぶ立体の箱と、上下のひげの棒、中央の線
         {
             for (int i = 0; i < 4; i++)
             {
                 float x = (i - 1.5f) * 300, md = 40 * MathF.Sin(i * 1.7f), q1 = md + 80, q3 = md - 90, lo = q1 + 140, hi = q3 - 150;
-                m.Limb(x, lo, 0, x, hi, 0, 3, 3, W); m.Limb(x - 40, lo, 0, x + 40, lo, 0, 3, 3, W); m.Limb(x - 40, hi, 0, x + 40, hi, 0, 3, 3, W);
-                m.Box(x, (q1 + q3) / 2, 0, 140, q1 - q3, 100, Pal(m, i), .05f); m.Box(x, md, 52, 140, 6, 4, W, .3f);
+                m.Limb(x, lo, 0, x, hi, 0, 3, 3, m.A(W)); m.Limb(x - 40, lo, 0, x + 40, lo, 0, 3, 3, m.A(W)); m.Limb(x - 40, hi, 0, x + 40, hi, 0, 3, 3, m.A(W));
+                m.Box(x, (q1 + q3) / 2, 0, 140, q1 - q3, 100, Pal(m, i), .05f); m.Box(x, md, 52, 140, 6, 4, m.A(W), .3f);
             }
         });
         QS(d, typeof(WaterfallChartParameter), (p, m, t, v, v2) => // ウォーターフォール図: 前の値から続いて上下する、浮いた柱と点線
@@ -259,7 +260,7 @@ internal static partial class Models3D
         Q(d, typeof(FunnelChartParameter), (p, m, t, v, v2) => // ファネル: 下ほど細くなる、重なった円すい台
         {
             var it = Lines(p); int n = Math.Max(3, it.Count);
-            for (int i = 0; i < n; i++) { float y = -280 + i * 140, w0 = 400 - i * 90, w1 = w0 - 80, k = Ease(In(m, i * .2f, .4f)); m.Lathe(0, 0, Mix(m, p.Color1, p.Color2, i / (float)(n - 1)), 0, y, w0 * k, y, w1 * k, y + 130, 0, y + 130); if (i < it.Count) m.Text(it[i], 40, 0, y + 65, w0 * .9f + 4, 4, W); }
+            for (int i = 0; i < n; i++) { float y = -280 + i * 140, w0 = 400 - i * 90, w1 = w0 - 80, k = Ease(In(m, i * .2f, .4f)); m.Lathe(0, 0, Mix(m, p.Color1, p.Color2, i / (float)(n - 1)), 0, y, w0 * k, y, w1 * k, y + 130, 0, y + 130); if (i < it.Count) m.Text(it[i], 40, 0, y + 65, w0 * .9f + 4, 4, m.A(W)); }
         });
         Q(d, typeof(HeatmapParameter), (p, m, t, v, v2) => Diagram3D(m, t, m.C(p.Color1), m.C(p.Color2), 25));
         Q(d, typeof(RoadmapParameter), (p, m, t, v, v2) => // ロードマップ: うねって奥へ続く道と、立てた旗(項目)
@@ -267,14 +268,14 @@ internal static partial class Models3D
             var it = Lines(p);
             var path = Enumerable.Range(0, 30).Select(i => { float f = i / 29f; return new Vector3(MathF.Sin(f * 5) * 400, 250, 300 - f * 1500); }).ToList();
             for (int i = 0; i < path.Count - 1; i++) m.Quad3D(path[i] + new Vector3(-60, 0, 0), path[i] + new Vector3(60, 0, 0), path[i + 1] + new Vector3(60, 0, 0), path[i + 1] + new Vector3(-60, 0, 0), m.C(0x9E8E70));
-            for (int i = 0; i < it.Count; i++) { var q = path[Math.Min(path.Count - 1, (i + 1) * 29 / (it.Count + 1))]; float k = In(m, i * .3f, .3f); if (k <= 0) continue; m.Limb(q.X + 80, q.Y, q.Z, q.X + 80, q.Y - 200, q.Z, 3, 3, W); m.Box(q.X + 160, q.Y - 170, q.Z, 160, 70, 6, Pal(m, i), .1f); m.Text(it[i], 30, q.X + 160, q.Y - 170, q.Z + 4, 2, W, 150); }
+            for (int i = 0; i < it.Count; i++) { var q = path[Math.Min(path.Count - 1, (i + 1) * 29 / (it.Count + 1))]; float k = In(m, i * .3f, .3f); if (k <= 0) continue; m.Limb(q.X + 80, q.Y, q.Z, q.X + 80, q.Y - 200, q.Z, 3, 3, m.A(W)); m.Box(q.X + 160, q.Y - 170, q.Z, 160, 70, 6, Pal(m, i), .1f); m.Text(it[i], 30, q.X + 160, q.Y - 170, q.Z + 4, 2, m.A(W), 150); }
         });
         Q(d, typeof(LeverDiagramParameter), (p, m, t, v, v2) => // てこ: 三角の支点、傾く板、両端の重りの箱
         {
             float tilt = (v - .5f) * .5f;
             Gem(m, Pts(0, 0, 70, 120, -70, 120), 0, 60, 0f, 40, 40, m.C(p.Color1), m.C(p.Color1));
             m.Turn(0, 0, tilt, () => { m.Box(0, -10, 0, 900, 20, 120, m.C(0xC8A070), .1f); m.Box(-380, -70, 0, 100, 100, 100, m.C(0x8A95A0), .1f); m.Box(380, -55, 0, 70, 70, 70, m.C(0x8A95A0), .1f); });
-            m.Limb(-600, 120, 0, 600, 120, 0, 3, 3, W);
+            m.Limb(-600, 120, 0, 600, 120, 0, 3, 3, m.A(W));
         });
         Q(d, typeof(CircuitDiagramParameter), (p, m, t, v, v2) => // 回路: 円柱の電池、導線の管、点く豆電球とスイッチ
         {
@@ -282,13 +283,13 @@ internal static partial class Models3D
             m.Tube([new(-300, -100, 0), new(-300, -250, 0), new(300, -250, 0), new(300, 250, 0), new(-300, 250, 0), new(-300, 100, 0)], 5, m.C(0xC9A227));
             float on = (m.Now % 2) < 1.5f ? 1 : .2f;
             m.Ball(300, 0, 20, 70, m.C(0xFFEB3B, on)); m.Cyl(300, 80, 20, 40, 50, m.C(0x9E9E9E), .3f);
-            m.Turn(0, 250, on > .5f ? 0 : -.4f, () => m.Limb(-60, 250, 10, 60, 250, 10, 6, 6, K));
+            m.Turn(0, 250, on > .5f ? 0 : -.4f, () => m.Limb(-60, 250, 10, 60, 250, 10, 6, 6, m.A(K)));
         });
         Q(d, typeof(ChemEquationParameter), (p, m, t, v, v2) => // 化学反応式: 玉と棒の分子が左右に並び、間の矢印と式の文字
         {
-            void Mol(float x, int a) { for (int i = 0; i < a; i++) { float ag = i * MathF.Tau / a; m.Ball(x + MathF.Cos(ag) * 50, MathF.Sin(ag) * 50 - 60, MathF.Sin(ag * 2) * 30, 36, i == 0 ? m.C(0xE53935) : W); if (i > 0) m.Limb(x + 50, -60, 0, x + MathF.Cos(ag) * 50, MathF.Sin(ag) * 50 - 60, 0, 6, 6, m.C(0xCFD8DC)); } }
-            Mol(-400, 3); Mol(-150, 2); Arr3(m, 0, -60, 150, -60, 0, W); Mol(350, 4);
-            m.Text(Str(p), 60, 0, 120, 0, 6, W, 1200);
+            void Mol(float x, int a) { for (int i = 0; i < a; i++) { float ag = i * MathF.Tau / a; m.Ball(x + MathF.Cos(ag) * 50, MathF.Sin(ag) * 50 - 60, MathF.Sin(ag * 2) * 30, 36, i == 0 ? m.C(0xE53935) : m.A(W)); if (i > 0) m.Limb(x + 50, -60, 0, x + MathF.Cos(ag) * 50, MathF.Sin(ag) * 50 - 60, 0, 6, 6, m.C(0xCFD8DC)); } }
+            Mol(-400, 3); Mol(-150, 2); Arr3(m, 0, -60, 150, -60, 0, m.A(W)); Mol(350, 4);
+            m.Text(Str(p), 60, 0, 120, 0, 6, m.A(W), 1200);
         });
         Q(d, typeof(CellDiagramParameter), (p, m, t, v, v2) => // 細胞: 透けた膜の中に、核・ミトコンドリアなどの立体の粒
         {
@@ -313,7 +314,7 @@ internal static partial class Models3D
         Q(d, typeof(WorldClocksParameter), (p, m, t, v, v2) => // 世界の時計: 並んだ厚い掛け時計(時差ぶん針がずれる)と都市名
         {
             var it = p.ItemsForModel; int n = Math.Clamp(Math.Max(3, it.Count), 1, 5);
-            for (int i = 0; i < n; i++) { float x = (i - (n - 1) / 2f) * 360; m.Move(x, 0, () => m.Scale(0, 0, 0, .5f, () => WallClock(m, m.C(p.Color1), m.C(0xE53935), (3 + i * 4) % 12, (int)(m.Now * 10) % 60))); if (i < it.Count) m.Text(it[i], 40, x, 170, 0, 4, W); }
+            for (int i = 0; i < n; i++) { float x = (i - (n - 1) / 2f) * 360; m.Move(x, 0, () => m.Scale(0, 0, 0, .5f, () => WallClock(m, m.C(p.Color1), m.C(0xE53935), (3 + i * 4) % 12, (int)(m.Now * 10) % 60))); if (i < it.Count) m.Text(it[i], 40, x, 170, 0, 4, m.A(W)); }
         });
         Q(d, typeof(StrataSectionParameter), (p, m, t, v, v2) => // 地層の断面: 色の違う層が重なる、切り取った土のブロック
         {
@@ -329,29 +330,29 @@ internal static partial class Models3D
         Q(d, typeof(HajikiDiagramParameter), (p, m, t, v, v2) => // はじきの図: 3つに区切った厚い丸い札(は・じ・き)
         {
             m.Disc(0, 0, 0, 300, 300, 60, m.C(p.Color1), .3f);
-            m.Box(0, 0, 32, 600, 8, 6, W, .3f); m.Box(0, 150, 32, 8, 300, 6, W, .3f);
-            m.Text("き", 120, 0, -130, 32, 10, W); m.Text("は", 100, -140, 120, 32, 10, W); m.Text("じ", 100, 140, 120, 32, 10, W);
+            m.Box(0, 0, 32, 600, 8, 6, m.A(W), .3f); m.Box(0, 150, 32, 8, 300, 6, m.A(W), .3f);
+            m.Text("き", 120, 0, -130, 32, 10, m.A(W)); m.Text("は", 100, -140, 120, 32, 10, m.A(W)); m.Text("じ", 100, 140, 120, 32, 10, m.A(W));
         });
         Q(d, typeof(WordCardParameter), (p, m, t, v, v2) => // 単語カード: リングでとじた厚い札の束、めくれる1枚
         {
             var ln = Str(p).Split('\n'); float f = (m.Now * .4f) % 1;
             m.Torus(-260, -120, 0, 30, 6, m.C(0xC9A227));
-            for (int i = 3; i >= 1; i--) m.Box(0, i * 6, -i * 6, 560, 300, 6, W, .1f);
-            m.Pitch(0, -150, 4, -MathF.PI * Ease(f) * .9f, () => { m.Box(0, 0, 4, 560, 300, 6, m.C(p.Color1), .1f); m.Text(ln.ElementAtOrDefault(0) ?? "", 70, 0, 0, 10, 4, W, 500); });
-            m.Text(ln.ElementAtOrDefault(1) ?? "", 60, 0, 0, -8, 4, K, 500);
+            for (int i = 3; i >= 1; i--) m.Box(0, i * 6, -i * 6, 560, 300, 6, m.A(W), .1f);
+            m.Pitch(0, -150, 4, -MathF.PI * Ease(f) * .9f, () => { m.Box(0, 0, 4, 560, 300, 6, m.C(p.Color1), .1f); m.Text(ln.ElementAtOrDefault(0) ?? "", 70, 0, 0, 10, 4, m.A(W), 500); });
+            m.Text(ln.ElementAtOrDefault(1) ?? "", 60, 0, 0, -8, 4, m.A(K), 500);
         });
         Q(d, typeof(KanbanBoardParameter), (p, m, t, v, v2) => // カンバン: 3つの列の板と、移動していく付せんの札
         {
             string[] cols = ["ToDo", "Doing", "Done"]; var it = Lines(p);
-            for (int c = 0; c < 3; c++) { float x = (c - 1) * 400; m.Box(x, 0, -10, 360, 600, 20, m.C(0xFFFFFF, .15f), .05f); m.Text(cols[c], 40, x, -260, 4, 4, W); }
-            for (int i = 0; i < it.Count; i++) { float stage = Math.Clamp(m.Now * .4f - i * .3f, 0, 2), x = (stage - 1) * 400, y = -170 + i * 110; m.Box(x, y, 20, 320, 90, 16, Pal(m, i), .2f); m.Text(it[i], 32, x, y, 30, 3, W, 300); }
+            for (int c = 0; c < 3; c++) { float x = (c - 1) * 400; m.Box(x, 0, -10, 360, 600, 20, m.C(0xFFFFFF, .15f), .05f); m.Text(cols[c], 40, x, -260, 4, 4, m.A(W)); }
+            for (int i = 0; i < it.Count; i++) { float stage = Math.Clamp(m.Now * .4f - i * .3f, 0, 2), x = (stage - 1) * 400, y = -170 + i * 110; m.Box(x, y, 20, 320, 90, 16, Pal(m, i), .2f); m.Text(it[i], 32, x, y, 30, 3, m.A(W), 300); }
         });
         Q(d, typeof(KpiCardParameter), (p, m, t, v, v2) => // KPIカード: 厚いカード、大きな数字、上下の矢印と小さな棒グラフ
         {
             var ln = Str(p).Split('\n'); bool up = !(ln.ElementAtOrDefault(2) ?? "").Contains('-');
             m.Box(0, 0, 0, 600, 360, 40, m.C(0x1F2430), .15f);
             m.Text(ln.ElementAtOrDefault(0) ?? "", 40, 0, -120, 22, 4, m.C(0xFFFFFF, .7f));
-            m.Text(ln.ElementAtOrDefault(1) ?? "", 110, -60, 10, 22, 10, W);
+            m.Text(ln.ElementAtOrDefault(1) ?? "", 110, -60, 10, 22, 10, m.A(W));
             Puff(m, 30, 16, up ? m.C(0x43A047) : m.C(0xE53935), 200, up ? -20 : 40, 250, up ? 40 : -20, 150, up ? 40 : -20);
             for (int i = 0; i < 6; i++) m.Box(-200 + i * 60, 140 - 15 * i * (up ? 1 : .3f) / 2, 22, 40, 15 * i * (up ? 1 : .3f) + 10, 10, m.C(p.Color1), .2f);
         });

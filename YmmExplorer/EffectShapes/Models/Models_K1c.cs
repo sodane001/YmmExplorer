@@ -223,8 +223,8 @@ internal static partial class Models3D
         {
             int fr = (int)(m.Now * c.F(p.FrameRate));
             m.Box(0, 0, -400, m.W * 1.4f, m.H * 1.4f, 4, m.C(p.TintColor, c.F(p.TintAmount) / 100 * .5f), .01f);
-            foreach (int s in Sides) { m.Box(s * (m.W / 2 - 40), 0, 0, 80, m.H, 10, K, .01f); for (int i = 0; i < 10; i++) m.Box(s * (m.W / 2 - 40), -m.H / 2 + (i + .5f) * m.H / 10 + Cyc(m.Now * 400, m.H / 10) - m.H / 20, 6, 36, 50, 4, m.C(0xE8E0D0), .3f); }
-            if (p.Letterbox) foreach (int s in Sides) m.Box(0, s * (m.H / 2 - c.F(p.BarHeight) / 100 * m.H / 2), 20, m.W, c.F(p.BarHeight) / 100 * m.H, 10, K, .01f);
+            foreach (int s in Sides) { m.Box(s * (m.W / 2 - 40), 0, 0, 80, m.H, 10, m.A(K), .01f); for (int i = 0; i < 10; i++) m.Box(s * (m.W / 2 - 40), -m.H / 2 + (i + .5f) * m.H / 10 + Cyc(m.Now * 400, m.H / 10) - m.H / 20, 6, 36, 50, 4, m.C(0xE8E0D0), .3f); }
+            if (p.Letterbox) foreach (int s in Sides) m.Box(0, s * (m.H / 2 - c.F(p.BarHeight) / 100 * m.H / 2), 20, m.W, c.F(p.BarHeight) / 100 * m.H, 10, m.A(K), .01f);
             for (int i = 0; i < (int)(c.F(p.Scratches) / 10); i++) { float x = (R(fr, i) - .5f) * m.W; m.Box(x, 0, 30, 2, m.H, 2, m.C(0xFFFFFF, .4f)); }
             Low(m, () => { for (int i = 0; i < (int)(c.F(p.Dust)); i++) if (R(fr, i, 3) < .5f) m.Ball((R(fr, i, 1) - .5f) * m.W, (R(fr, i, 2) - .5f) * m.H, 30, 3 + 5 * R(fr, i, 4), m.C(0x111111, .7f)); }, 5);
             m.Ball(-m.W / 2, -m.H * .3f, -100, m.W * .35f, m.H * .5f, 100, m.C(p.LeakColor, c.F(p.LeakAmount) / 100 * .5f * (.7f + .3f * MathF.Sin(m.Now))));
@@ -241,7 +241,8 @@ internal static partial class Models3D
         S<GaugeParameter>(d, (p, c, m) => // ゲージ: 斜めに切った枠の中で伸び縮みする厚いバー、丸いメーターの針
         {
             var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); float v = Math.Clamp(c.F(p.Value) / 100, 0, 1), w = c.F(p.GaugeWidth), h = c.F(p.GaugeHeight), op = c.F(p.Opacity) / 100;
-            var fc = p.ColorByValue ? (v < .25f ? m.C(0xFF3B30u, op) : v < .5f ? m.C(0xFFCC00u, op) : m.C(p.FillColor, op)) : m.C(p.FillColor, op);
+            var cG = System.Windows.Media.Color.FromRgb(0x3C, 0xE0, 0x6A); var cY = System.Windows.Media.Color.FromRgb(0xFF, 0xD2, 0x3C); var cR = System.Windows.Media.Color.FromRgb(0xFF, 0x3C, 0x3C);
+            var fc = p.ColorByValue ? m.C(v > .5f ? Gfx.Mix(cY, cG, (v - .5f) * 2f) : Gfx.Mix(cR, cY, v * 2f), op) : m.C(p.FillColor, op);   // 2D の ValueColor と同じ色
             if (p.Kind == GaugeKind.Circle || p.Kind == GaugeKind.Meter)
             {
                 float r = w * .35f; bool meter = p.Kind == GaugeKind.Meter; float a0 = meter ? MathF.PI * .75f : -MathF.PI / 2, span = meter ? MathF.PI * 1.5f : MathF.Tau;
@@ -418,7 +419,7 @@ internal static partial class Models3D
                 if (p.Shells) for (int i = 0; i < 4; i++) { float age = Frac(m.Now * rate / 4 + i / 4f) * 4 / rate; m.Turn(o.X - 160 + age * 200, o.Y - 30 - age * 300 + 900 * age * age, age * 20, () => m.Cyl(o.X - 160 + age * 200, o.Y - 30 - age * 300 + 900 * age * age, age * 300, 6, 22, m.C(0xD4AF37u), .3f)); }
                 if (p.Smoke) for (int i = 0; i < 5; i++) { float f = Frac(m.Now * .5f + i / 5f); m.Ball(o.X + fs * .4f + f * 120, o.Y - f * 140, 0, 30 + 60 * f, m.C(0xB0B0B0u, .3f * (1 - f))); }
             });
-            if (p.Holes) { var t = PctPos(m, c.F(p.TargetX), c.F(p.TargetY)); int n = Math.Min(Math.Min((int)c.F(p.HoleCount), shot + 1), 30); for (int i = 0; i < n; i++) { float x = t.X + (R(p.Seed, i) - .5f) * c.F(p.TargetSpread), y = t.Y + (R(p.Seed, i, 1) - .5f) * c.F(p.TargetSpread), s = c.F(p.HoleSize); m.Torus(x, y, -200, s, s * .4f, m.C(0x5D4037u)); m.Disc(x, y, -205, s, s, 6, K); } }
+            if (p.Holes) { var t = PctPos(m, c.F(p.TargetX), c.F(p.TargetY)); int n = Math.Min(Math.Min((int)c.F(p.HoleCount), shot + 1), 30); for (int i = 0; i < n; i++) { float x = t.X + (R(p.Seed, i) - .5f) * c.F(p.TargetSpread), y = t.Y + (R(p.Seed, i, 1) - .5f) * c.F(p.TargetSpread), s = c.F(p.HoleSize); m.Torus(x, y, -200, s, s * .4f, m.C(0x5D4037u)); m.Disc(x, y, -205, s, s, 6, m.A(K)); } }
         });
         S<BlackHoleParameter>(d, (p, c, m) => // ブラックホール: まっ黒な球と、傾いて回る光る降着円盤、光の輪
         {

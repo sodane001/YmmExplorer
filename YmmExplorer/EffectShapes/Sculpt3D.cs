@@ -16,7 +16,11 @@ internal sealed class Sculpt
     readonly float k, ox, oy, cw, ch;
     Matrix4x4 xf = Matrix4x4.Identity;
     /// <summary>出入りと不透明度を合わせた濃さ</summary>
-    public readonly float Al;
+    public float Al;
+    /// <summary>図形の長さ(秒)。アイテムの長さに合わせて動く物が使う</summary>
+    public float Life = 10f;
+    /// <summary>Limb(管・手足)の輪の角の数と、両端の半球の段の、いちばん少ない数。細い線を大量に並べる柄だけ下げる。MinCap = 0 で両端の半球なし(つながった細い管用)</summary>
+    public int MinU = 10, MinCap = 4;
     /// <summary>画面の幅・高さ(絵の単位)</summary>
     public readonly float W, H;
     /// <summary>なめらかさ(円の分割数)</summary>
@@ -36,6 +40,8 @@ internal sealed class Sculpt
     public Vector4 C(WpfColor c, float a = 1f) => new(c.R / 255f, c.G / 255f, c.B / 255f, Math.Clamp(c.A / 255f * a * Al, 0f, 1f));
     /// <summary>色の濃さだけ変える(元の色の濃さにかける)</summary>
     public Vector4 C(Vector4 c, float a) => new(c.X, c.Y, c.Z, Math.Clamp(c.W * a, 0f, 1f));
+    /// <summary>決まった色(白・黒など)に、出入りと不透明度の濃さをかける。これを通さないと、フェードや不透明度が効かない</summary>
+    public Vector4 A(Vector4 c) => new(c.X, c.Y, c.Z, Math.Clamp(c.W * Al, 0f, 1f));
     public static Vector4 Mix(Vector4 a, Vector4 b, float t) => Vector4.Lerp(a, b, t);
     public static Vector4 Dark(Vector4 c, float f) => new(c.X * f, c.Y * f, c.Z * f, c.W);
 
@@ -124,7 +130,7 @@ internal sealed class Sculpt
         d /= len;
         var side = MathF.Abs(d.Y) < .9f ? Vector3.UnitY : Vector3.UnitX;
         var u = Vector3.Normalize(Vector3.Cross(d, side)); var v = Vector3.Cross(d, u);
-        int nu = Math.Max(10, Seg * 2 / 3), capN = Math.Max(4, Seg / 6);
+        int nu = Math.Max(MinU, Seg * 2 / 3), capN = MinCap <= 0 ? 0 : Math.Max(MinCap, Seg / 6);
         // 輪の並び: 始まりの半球 → 胴 → 終わりの半球
         var rings = new List<(Vector3 C, float R, float Nd)>();
         for (int i = capN; i >= 1; i--) { float t = MathF.PI / 2f * i / capN; rings.Add((a - d * r0 * MathF.Sin(t), r0 * MathF.Cos(t), -MathF.Sin(t))); }
@@ -485,6 +491,7 @@ internal static partial class Models3D
         RegisterL1f(d);
         RegisterL1g(d);
         RegisterL1h(d);
+        RegisterL1i(d);
         return d;
     }
 
@@ -539,6 +546,7 @@ internal static partial class Models3D
     static partial void RegisterL1f(Dictionary<Type, QuickModel> d);
     static partial void RegisterL1g(Dictionary<Type, QuickModel> d);
     static partial void RegisterL1h(Dictionary<Type, QuickModel> d);
+    static partial void RegisterL1i(Dictionary<Type, QuickModel> d);
 }
 
 /// <summary>文字の形を三角形と輪郭にしたもの(同じ文字・大きさは覚えておく)</summary>

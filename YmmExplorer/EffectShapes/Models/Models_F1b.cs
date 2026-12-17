@@ -37,6 +37,41 @@ internal static partial class Models3D
         Flush();
     }
 
+    /// <summary>
+    /// 青海波の輪1本。2Dは「丸で塗りつぶしてから輪を描く」のを上の段から順にくり返すので、下の段の丸に隠れた所は見えない。
+    /// 3Dでも同じ見た目になるように、後から描く波(1段下の左右・2段下・3段下の左右)の丸に入らない所だけを管にする。
+    /// R = 波の並びの半径(横の間隔の半分)、cover = 隠す丸の半径(0 なら隠さない)、rr = この輪の半径
+    /// </summary>
+    static void SeigaihaRing(Sculpt m, float x, float y, float R, float cover, float rr, float z, float tube, Vector4 col, float hw, float hh)
+    {
+        float c2 = cover * cover;
+        bool Vis(float a)
+        {
+            float dx = MathF.Cos(a) * rr, dy = MathF.Sin(a) * rr;
+            if (MathF.Abs(x + dx) > hw - tube || MathF.Abs(y + dy) > hh - tube) return false;
+            if (cover <= 0) return true;
+            float ax = R - MathF.Abs(dx), b1 = R * .5f - dy, b2 = R - dy, b3 = R * 1.5f - dy;
+            return ax * ax + b1 * b1 > c2 && dx * dx + b2 * b2 > c2 && ax * ax + b3 * b3 > c2;
+        }
+        Vector3 At(float a) => new(x + MathF.Cos(a) * rr, y + MathF.Sin(a) * rr, z);
+        // 見える所(a0)と隠れた所(a1)の境目を探す
+        float Edge(float a0, float a1) { for (int i = 0; i < 6; i++) { float mid = (a0 + a1) * .5f; if (Vis(mid)) a0 = mid; else a1 = mid; } return a0; }
+        int steps = Math.Max(14, (int)(rr * .3f));
+        var run = new List<Vector3>(); float prev = 0; bool pv = false;
+        for (int i = 0; i <= steps; i++)
+        {
+            float a = MathF.Tau * i / steps; bool v = Vis(a);
+            if (i > 0 && v != pv)
+            {
+                if (v) run.Add(At(Edge(a, prev)));
+                else { run.Add(At(Edge(prev, a))); if (run.Count >= 2) m.Tube(run, tube, col); run = []; }
+            }
+            if (v) run.Add(At(a));
+            prev = a; pv = v;
+        }
+        if (run.Count >= 2) m.Tube(run, tube, col);
+    }
+
     static void Pattern3D2(Sculpt m, float t, Vector4 C, Vector4 D, int kind)
     {
         PatternBase(m, C, out float hw, out float hh);
@@ -45,11 +80,12 @@ internal static partial class Models3D
         int keep = m.Seg; m.Seg = 8;
         switch (kind)
         {
-            case 6: // 青海波: 重なる波の半円(上半分の3重の弧)。下の段ほど手前に重なる
+            case 6: // 青海波: 3重の輪の波。下の段の波に隠れる所は描かない(2Dと同じ重なり。前は全部の弧が透けて網のように見えていた)
+                m.MinU = 5; m.MinCap = 0;   // 細い管を1万本以上並べるので軽い形にする(前は1コマ 140〜660 ms かかっていた)。つながった細い管なので端の半球はいらない
                 PatternGrid(hw, hh, o, u * 1.5f, u * .375f, true, (x, y, r, _) =>
                 {
                     if (y - u * .75f > hh || y < -hh - u) return;
-                    for (int i = 1; i <= 3; i++) TubeIn(m, Sculpt.ArcPts(x, y, u * .75f * i / 3f, MathF.PI, MathF.Tau, 14), 2 + r * .4f, 3.2f, D, hw, hh);
+                    for (int i = 1; i <= 3; i++) SeigaihaRing(m, x, y, u * .75f, u * .75f, u * .75f * i / 3f, 2, 3.2f, D, hw, hh);
                 });
                 break;
             case 7: // 麻の葉: 六角の中心から放射する細い畝
@@ -81,6 +117,7 @@ internal static partial class Models3D
                 });
                 break;
             case 9: // 七宝: 重なり合う丸い輪
+                m.MinU = 5; m.MinCap = 0;
                 PatternGrid(hw, hh, o, u, u, false, (x, y, _, _) =>
                 {
                     float rr = u * .71f;
@@ -106,7 +143,7 @@ internal static partial class Models3D
                 });
                 break;
         }
-        m.Seg = keep;
+        m.Seg = keep; m.MinU = 10; m.MinCap = 4;
     }
 
     static partial void RegisterF1b(Dictionary<Type, QuickModel> d)

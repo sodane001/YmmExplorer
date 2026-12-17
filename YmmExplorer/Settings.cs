@@ -164,6 +164,8 @@ public sealed class ExplorerSettings
     public bool AiUseMemory { get; set; } = true;
     /// <summary>指示された操作は、OK を押さずにすぐ実行する</summary>
     public bool AiAutoRunCommands { get; set; }
+    /// <summary>すぐ実行した後に、仕上がりを点検し、プレビューを AI に見せて見直してもらう</summary>
+    public bool AiSelfReview { get; set; } = true;
     /// <summary>タイムラインの詳しさ: 0 = ふつう / 1 = すべての項目とエフェクトの中身</summary>
     public int AiDetail { get; set; }
     /// <summary>プレビュー画像の大きさ: 0 = 小(768) / 1 = 中(1024) / 2 = 大(1536)</summary>
@@ -195,6 +197,9 @@ public sealed class ExplorerSettings
     public List<TabConfig>? YmmSettingsTabConfigs { get; set; }
     public List<string>? TextTabNames { get; set; }
     public List<TabConfig>? TextTabConfigs { get; set; }
+
+    /// <summary>編集進度のタブ</summary>
+    public List<TabConfig>? ProgressTabConfigs { get; set; }
 
     /// <summary>テキストをダブルクリックした時、クリップボードに戻したあとYMM4へ送るキー操作(テキストアイテムの貼り付け)</summary>
     public string TextApplyKeys { get; set; } = "Ctrl+V";

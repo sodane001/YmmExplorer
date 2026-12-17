@@ -1,0 +1,790 @@
+﻿<UserControl x:Class="YmmExplorer.ProgressBoardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:YmmExplorer"
+             x:Name="Root"
+             SizeChanged="Root_SizeChanged"
+             Background="#1B1C20" Foreground="#F3F4F6" FontFamily="Yu Gothic UI, Meiryo UI, Segoe UI" FontSize="13">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="EsPanel" Color="#25272C"/>
+        <SolidColorBrush x:Key="EsCard" Color="#2F3238"/>
+        <SolidColorBrush x:Key="EsHover" Color="#3A3E46"/>
+        <SolidColorBrush x:Key="EsAccent" Color="#60CDFF"/>
+        <SolidColorBrush x:Key="EsText" Color="#F3F4F6"/>
+        <SolidColorBrush x:Key="EsSub" Color="#9CA3AF"/>
+        <SolidColorBrush x:Key="EsStroke" Color="#454A53"/>
+        <!-- 状態の色(必ず文字も添える) -->
+        <SolidColorBrush x:Key="EsDone" Color="#5BD68A"/>
+        <SolidColorBrush x:Key="EsIdle" Color="#7B828E"/>
+        <SolidColorBrush x:Key="EsTrack" Color="#3D424B"/>
+        <SolidColorBrush x:Key="EsSoon" Color="#FFC85C"/>
+        <SolidColorBrush x:Key="EsOver" Color="#FF8A80"/>
+        <BooleanToVisibilityConverter x:Key="EsB2V"/>
+        <local:EqualsConverter x:Key="EsEq"/>
+        <local:HiddenWhenTrueConverter x:Key="PgNot"/>
+
+        <Style x:Key="EsSubTab" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource EsSub}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="B" Background="{StaticResource EsCard}" CornerRadius="6" Padding="2,7">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource EsHover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource EsAccent}"/>
+                                <Setter Property="Foreground" Value="#10141A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="EsPlaceButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#10141A"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{StaticResource EsAccent}" CornerRadius="6" Padding="12,8">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#8ADBFF"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="EsPlainButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource EsText}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{StaticResource EsCard}" CornerRadius="6" Padding="12,7">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource EsHover}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="EsTagChip" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource EsText}"/>
+            <Setter Property="Background" Value="{StaticResource EsCard}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="10" Padding="9,2,9,3" BorderThickness="1" BorderBrush="#3D424B">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource EsAccent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 記号だけの小さなボタン -->
+        <Style x:Key="PgIcon" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource EsSub}"/>
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" Background="Transparent" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource EsHover}"/>
+                                <Setter Property="Foreground" Value="{StaticResource EsText}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 入力欄(Tag = 何も入っていない時の案内) -->
+        <Style x:Key="PgBox" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{StaticResource EsText}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource EsText}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource EsAccent}"/>
+            <Setter Property="Background" Value="{StaticResource EsCard}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource EsStroke}"/>
+            <Setter Property="Padding" Value="7,5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5">
+                            <Grid>
+                                <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource EsSub}" Margin="{TemplateBinding Padding}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#6B7280"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource EsAccent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- ふだんは枠を出さない入力欄(名前をそのまま書き換える) -->
+        <Style x:Key="PgInline" TargetType="TextBox" BasedOn="{StaticResource PgBox}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+
+        <!-- カードの上に置く入力欄(カードより暗くして、欄だと分かるように) -->
+        <Style x:Key="PgInput" TargetType="TextBox" BasedOn="{StaticResource PgBox}">
+            <Setter Property="Background" Value="#202227"/>
+        </Style>
+
+        <!-- 「完了」の丸いチェック -->
+        <Style x:Key="PgCheck" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="B" Width="22" Height="22" CornerRadius="11" Background="Transparent" BorderBrush="{StaticResource EsIdle}" BorderThickness="2">
+                            <TextBlock x:Name="M" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="#10141A"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource EsDone}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource EsDone}"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource EsDone}"/>
+                                <Setter TargetName="M" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 進度のスライダー(つまみの左側が状態の色になる) -->
+        <Style x:Key="PgSlider" TargetType="Slider">
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="TickFrequency" Value="5"/>
+            <Setter Property="IsSnapToTickEnabled" Value="True"/>
+            <Setter Property="IsMoveToPointEnabled" Value="True"/>
+            <Setter Property="SmallChange" Value="5"/>
+            <Setter Property="LargeChange" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource EsAccent}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent" Height="24">
+                            <Border Height="8" CornerRadius="4" Background="{StaticResource EsTrack}" VerticalAlignment="Center"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" Foreground="{TemplateBinding Foreground}">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Grid Background="Transparent">
+                                                    <Border Height="8" CornerRadius="4,0,0,4" Margin="0,0,-7,0" Background="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Foreground="{TemplateBinding Foreground}">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Width="14" Height="14" Fill="{StaticResource EsText}" Stroke="{TemplateBinding Foreground}" StrokeThickness="3"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Done"><Setter Property="Foreground" Value="{StaticResource EsDone}"/></DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="NotStarted"><Setter Property="Foreground" Value="{StaticResource EsIdle}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PgBar" TargetType="local:ProgressMeter">
+            <Setter Property="Fill" Value="{StaticResource EsAccent}"/>
+            <Setter Property="Track" Value="{StaticResource EsTrack}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Done"><Setter Property="Fill" Value="{StaticResource EsDone}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 予定日の文字(急ぐほど目立つ色) -->
+        <Style x:Key="PgDue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource EsSub}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDueSoon}" Value="True"><Setter Property="Foreground" Value="{StaticResource EsSoon}"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsOverdue}" Value="True"><Setter Property="Foreground" Value="{StaticResource EsOver}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PgLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource EsSub}"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style x:Key="PgTileValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource EsText}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="PgPanel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource EsPanel}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+
+        <!-- 左の一覧の1本 -->
+        <Style x:Key="PgProjectItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource EsText}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="B" Background="{StaticResource EsCard}" CornerRadius="8" Padding="9,7" Margin="0,0,0,6" BorderThickness="2" BorderBrush="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource EsHover}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource EsAccent}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 編集セッション1回 -->
+        <DataTemplate x:Key="PgSessionRow">
+            <Border Background="{StaticResource EsCard}" CornerRadius="8" Padding="12,8,6,9" Margin="0,0,0,5">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="6,0,0,0">
+                        <Button Style="{StaticResource PgIcon}" Content="&#xE70F;" ToolTip="このセッションを直す" Command="{Binding DataContext.EditSessionCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                        <Button Style="{StaticResource PgIcon}" Content="&#xE711;" ToolTip="このセッションを削除(すぐなら元に戻せます)" Command="{Binding DataContext.RemoveSessionCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <WrapPanel>
+                            <TextBlock Text="{Binding DateText}" FontWeight="SemiBold" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding ClockText}" Foreground="{StaticResource EsSub}" Margin="0,0,10,0"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,3,0,0">
+                            <TextBlock Margin="0,0,18,0"><Run Text="作業 " Foreground="{StaticResource EsSub}"/><Run Text="{Binding WorkText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                            <TextBlock Margin="0,0,18,0"><Run Text="進捗 " Foreground="{StaticResource EsSub}"/><Run Text="{Binding ProgressText, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding GainText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                            <TextBlock Visibility="{Binding HasVideo, Converter={StaticResource EsB2V}}"><Run Text="動画 " Foreground="{StaticResource EsSub}"/><Run Text="{Binding VideoText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                        </WrapPanel>
+                        <!-- 明るい所 = この回で進んだ分 -->
+                        <Grid Height="5" Margin="0,6,0,0">
+                            <local:ProgressMeter Track="{StaticResource EsTrack}" Fill="{StaticResource EsAccent}" Value="{Binding ToValue, Mode=OneWay}"/>
+                            <local:ProgressMeter Fill="#3A7590" Value="{Binding FromValue, Mode=OneWay}"/>
+                        </Grid>
+                        <TextBlock Text="{Binding Memo}" Foreground="{StaticResource EsSub}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasMemo, Converter={StaticResource EsB2V}}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- 工程1つ -->
+        <DataTemplate x:Key="PgStepRow">
+            <Border Background="{StaticResource EsCard}" CornerRadius="8" Padding="10,5,6,5" Margin="0,0,0,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="28"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition x:Name="SliderCol" Width="1.2*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <CheckBox Style="{StaticResource PgCheck}" IsChecked="{Binding IsDone}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                              ToolTip="押すと完了(100%)。もう一度押すと、前の進度に戻ります"/>
+                    <TextBox x:Name="NameBox" Grid.Column="1" Style="{StaticResource PgInline}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="工程の名前"
+                             MaxLength="60" Padding="5,3" VerticalAlignment="Center" KeyDown="Box_KeyDown" ToolTip="{Binding Name}"/>
+                    <Slider x:Name="Bar" Grid.Column="2" Style="{StaticResource PgSlider}" Value="{Binding SliderValue}" Margin="8,0" VerticalAlignment="Center"
+                            ToolTip="左右に動かして進度を決めます(5% きざみ)"/>
+                    <StackPanel x:Name="Num" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox Style="{StaticResource PgBox}" Text="{Binding PercentText, UpdateSourceTrigger=LostFocus}" Width="40" Padding="3,3" HorizontalContentAlignment="Right" MaxLength="5"
+                                 KeyDown="Box_KeyDown" GotKeyboardFocus="PercentBox_GotFocus" PreviewMouseLeftButtonDown="PercentBox_MouseDown" ToolTip="数字でも入力できます(0〜100)"/>
+                        <TextBlock Text="%" Foreground="{StaticResource EsSub}" Margin="3,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="State" Grid.Column="4" Text="{Binding StateText}" Foreground="{StaticResource EsAccent}" Width="42" TextAlignment="Center" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                        <Button Style="{StaticResource PgIcon}" FontFamily="Yu Gothic UI, Meiryo UI" Width="46" Content="{Binding WeightText}"
+                                Command="{Binding DataContext.WeightCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                ToolTip="この工程の重さ(1〜5)。時間のかかる工程ほど大きくすると、全体の進度が実際に近くなります。押すたびに変わります"/>
+                        <Button Style="{StaticResource PgIcon}" Content="&#xE70E;" ToolTip="上へ" Command="{Binding DataContext.StepUpCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                        <Button Style="{StaticResource PgIcon}" Content="&#xE70D;" ToolTip="下へ" Command="{Binding DataContext.StepDownCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                        <Button Style="{StaticResource PgIcon}" Content="&#xE711;" ToolTip="この工程を削除(すぐなら元に戻せます)" Command="{Binding DataContext.RemoveStepCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Done">
+                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource EsDone}"/>
+                    <Setter TargetName="NameBox" Property="Foreground" Value="{StaticResource EsSub}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="NotStarted"><Setter TargetName="State" Property="Foreground" Value="{StaticResource EsSub}"/></DataTrigger>
+                <!-- せまい時は2段に(上 = 名前とボタン、下 = スライダー・数字・状態) -->
+                <DataTrigger Binding="{Binding IsNarrow, ElementName=Root}" Value="True">
+                    <Setter TargetName="SliderCol" Property="Width" Value="0"/>
+                    <Setter TargetName="Bar" Property="Grid.Row" Value="1"/>
+                    <Setter TargetName="Bar" Property="Grid.Column" Value="1"/>
+                    <Setter TargetName="Bar" Property="Margin" Value="5,0"/>
+                    <Setter TargetName="Num" Property="Grid.Row" Value="1"/>
+                    <Setter TargetName="Num" Property="Grid.Column" Value="5"/>
+                    <Setter TargetName="Num" Property="HorizontalAlignment" Value="Left"/>
+                    <Setter TargetName="Num" Property="Margin" Value="6,3,0,0"/>
+                    <Setter TargetName="State" Property="Grid.Row" Value="1"/>
+                    <Setter TargetName="State" Property="Grid.Column" Value="5"/>
+                    <Setter TargetName="State" Property="HorizontalAlignment" Value="Right"/>
+                    <Setter TargetName="State" Property="Margin" Value="0,3,2,0"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="ListColumn" Width="216"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== 左: 動画の一覧 ===== -->
+        <Border Margin="6,6,0,6" Padding="8" CornerRadius="10" Background="{StaticResource EsPanel}">
+            <DockPanel>
+                <Button DockPanel.Dock="Top" Style="{StaticResource EsPlaceButton}" Content="＋ 動画を追加" Command="{Binding OpenAddCommand}" Margin="0,0,0,8"/>
+                <UniformGrid DockPanel.Dock="Top" Columns="3" Margin="-2,0,-2,8">
+                    <RadioButton Style="{StaticResource EsSubTab}" Margin="2,0" FontSize="11.5" Content="{Binding WorkingLabel}" IsChecked="{Binding Filter, Converter={StaticResource EsEq}, ConverterParameter=0}"/>
+                    <RadioButton Style="{StaticResource EsSubTab}" Margin="2,0" FontSize="11.5" Content="{Binding DoneLabel}" IsChecked="{Binding Filter, Converter={StaticResource EsEq}, ConverterParameter=1}"/>
+                    <RadioButton Style="{StaticResource EsSubTab}" Margin="2,0" FontSize="11.5" Content="{Binding AllLabel}" IsChecked="{Binding Filter, Converter={StaticResource EsEq}, ConverterParameter=2}"/>
+                </UniformGrid>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding OverviewText}" Foreground="{StaticResource EsSoon}" FontSize="11.5" TextWrapping="Wrap" Margin="4,0,4,8">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding EmptyListText}" Foreground="{StaticResource EsSub}" FontSize="12" Margin="4,4,4,0" TextWrapping="Wrap"
+                           Visibility="{Binding IsListEmpty, Converter={StaticResource EsB2V}}"/>
+                <ListBox ItemsSource="{Binding List}" SelectedItem="{Binding Selected}" ItemContainerStyle="{StaticResource PgProjectItem}"
+                         Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayName}"/>
+                                </DockPanel>
+                                <local:ProgressMeter Style="{StaticResource PgBar}" Value="{Binding Percent, Mode=OneWay}" Height="6" Margin="0,6,0,5"/>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DueShort}" Style="{StaticResource PgDue}" FontSize="11" Margin="6,0,0,0"/>
+                                    <TextBlock Foreground="{StaticResource EsSub}" FontSize="11" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding ListStateText, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding StepCountText, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </DockPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="6">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+            <!-- 知らせ・元に戻す -->
+            <Border Background="{StaticResource EsCard}" CornerRadius="8" Padding="12,6,6,6" Margin="0,0,0,6" Visibility="{Binding HasMessage, Converter={StaticResource EsB2V}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PgIcon}" Content="&#xE711;" ToolTip="閉じる" Click="CloseMessage_Click"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource EsPlainButton}" Foreground="{StaticResource EsAccent}" Content="{Binding UndoText}" Command="{Binding UndoCommand}" Margin="8,0,4,0"
+                            Visibility="{Binding CanUndo, Converter={StaticResource EsB2V}}"/>
+                    <TextBlock Text="{Binding Message}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+
+            <!-- ===== 何も選んでいない時 ===== -->
+            <Border Grid.Row="1" Style="{StaticResource PgPanel}" Visibility="{Binding ShowEmpty, Converter={StaticResource EsB2V}}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380">
+                    <TextBlock Text="動画の編集が、どこまで進んだかを管理できます" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="動画を追加すると、台本・ボイス・編集などの工程が並びます。スライダーで進度を入れると、全体の進度と、予定日までのペースが出ます。"
+                               Foreground="{StaticResource EsSub}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,16"/>
+                    <Button Style="{StaticResource EsPlaceButton}" Content="＋ 動画を追加" HorizontalAlignment="Center" Command="{Binding OpenAddCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== 動画の追加 ===== -->
+            <Border Grid.Row="1" Style="{StaticResource PgPanel}" Visibility="{Binding IsAdding, Converter={StaticResource EsB2V}}" IsVisibleChanged="AddPanel_IsVisibleChanged">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" local:WheelFix.Enabled="True">
+                    <StackPanel MaxWidth="560">
+                        <TextBlock Text="動画を追加" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <TextBlock Text="動画の名前" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                        <TextBox x:Name="NewNameBox" Style="{StaticResource PgBox}" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Tag="例: ゆっくり解説 第5回" MaxLength="100" KeyDown="NewName_KeyDown"/>
+                        <CheckBox Foreground="{StaticResource EsText}" IsChecked="{Binding LinkNew}" Margin="0,8,0,0" Visibility="{Binding HasCurrentYmm, Converter={StaticResource EsB2V}}"
+                                  ToolTip="YMM4 でそのプロジェクトを開いてこのタブを見ると、この動画が自動で選ばれます">
+                            <TextBlock Text="{Binding LinkNewText}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <TextBlock Text="公開予定日(あとからでも入れられます)" Style="{StaticResource PgLabel}" Margin="0,12,0,3"/>
+                        <TextBox Style="{StaticResource PgBox}" Text="{Binding NewDue, UpdateSourceTrigger=PropertyChanged}" Tag="例: 12/25 ・ 3日後 ・ 2週間後" Width="220" HorizontalAlignment="Left" KeyDown="NewName_KeyDown"/>
+                        <TextBlock Text="動画の種類(はじめの工程。あとから自由に変えられます)" Style="{StaticResource PgLabel}" Margin="0,12,0,4"/>
+                        <ListBox ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}" ItemContainerStyle="{StaticResource PgProjectItem}"
+                                 Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding StepsText}" Foreground="{StaticResource EsSub}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Style="{StaticResource EsPlaceButton}" Content="追加する" Command="{Binding CreateCommand}"/>
+                            <Button Style="{StaticResource EsPlainButton}" Content="やめる" Command="{Binding CancelAddCommand}" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- ===== 選んだ動画 ===== -->
+            <ScrollViewer Grid.Row="1" Focusable="False" VerticalScrollBarVisibility="Auto" local:WheelFix.Enabled="True" Visibility="{Binding HasSelected, Converter={StaticResource EsB2V}}">
+                <Grid x:Name="Main" SizeChanged="Main_SizeChanged" DataContext="{Binding Selected}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="SideColumn" Width="0"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <Border Style="{StaticResource PgPanel}" Margin="0,0,0,6">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid Margin="0,0,16,0">
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Width" Value="112"/><Setter Property="Height" Value="112"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNarrow, ElementName=Root}" Value="True"><Setter Property="Width" Value="92"/><Setter Property="Height" Value="92"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Grid.Style>
+                                        <local:ProgressRing Value="{Binding Percent, Mode=OneWay}" Track="{StaticResource EsTrack}" Thickness="11">
+                                            <local:ProgressRing.Style>
+                                                <Style TargetType="local:ProgressRing">
+                                                    <Setter Property="Stroke" Value="{StaticResource EsAccent}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding State}" Value="Done"><Setter Property="Stroke" Value="{StaticResource EsDone}"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </local:ProgressRing.Style>
+                                        </local:ProgressRing>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding PercentText}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding StateText}" Foreground="{StaticResource EsSub}" FontSize="11" HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBox Style="{StaticResource PgInline}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="動画の名前" FontSize="18" FontWeight="SemiBold"
+                                                 MaxLength="100" Padding="4,3" Margin="-7,0,0,8" KeyDown="Box_KeyDown" ToolTip="{Binding DisplayName, StringFormat={}{0}(押すと名前を変えられます)}"/>
+                                        <UniformGrid Columns="2">
+                                            <StackPanel Margin="0,0,10,8">
+                                                <TextBlock Text="次にやること" Style="{StaticResource PgLabel}"/>
+                                                <TextBlock Text="{Binding NextText}" Style="{StaticResource PgTileValue}" ToolTip="{Binding NextText}"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,10,8">
+                                                <TextBlock Text="完了した工程" Style="{StaticResource PgLabel}"/>
+                                                <TextBlock Text="{Binding StepCountText}" Style="{StaticResource PgTileValue}"/>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,10,0">
+                                                <TextBlock Text="公開まで" Style="{StaticResource PgLabel}"/>
+                                                <TextBlock Text="{Binding DueShort}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource PgTileValue}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsDueSoon}" Value="True"><Setter Property="Foreground" Value="{StaticResource EsSoon}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsOverdue}" Value="True"><Setter Property="Foreground" Value="{StaticResource EsOver}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel Margin="0,0,10,0" ToolTip="予定日に間に合わせるための、1日あたりの進度です(今日も数えます)">
+                                                <TextBlock Text="間に合うペース" Style="{StaticResource PgLabel}"/>
+                                                <TextBlock Text="{Binding PaceText}" Style="{StaticResource PgTileValue}"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Grid>
+                                <!-- 工程の帯(幅 = 比重) -->
+                                <ItemsControl ItemsSource="{Binding Steps}" Margin="0,14,0,0" Height="14">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:ProgressWeightPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemContainerStyle>
+                                        <Style TargetType="ContentPresenter"><Setter Property="local:ProgressWeightPanel.Weight" Value="{Binding Weight}"/></Style>
+                                    </ItemsControl.ItemContainerStyle>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Background="Transparent">
+                                                <Grid.ToolTip>
+                                                    <TextBlock><Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding PercentText, Mode=OneWay}"/><Run Text="%  "/><Run Text="{Binding StateText, Mode=OneWay}"/></TextBlock>
+                                                </Grid.ToolTip>
+                                                <local:ProgressMeter Style="{StaticResource PgBar}" Value="{Binding SliderValue, Mode=OneWay}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- 編集セッションの計測 -->
+                                <DockPanel Margin="0,12,0,0" Visibility="{Binding CanStart, Converter={StaticResource EsB2V}}">
+                                    <Button DockPanel.Dock="Left" Style="{StaticResource EsPlaceButton}" Content="▶ 編集を始める" Command="{Binding DataContext.StartCommand, ElementName=Root}"
+                                            ToolTip="作業した時間・進捗・動画の進んだ長さを、自動で測り始めます"/>
+                                    <TextBlock Text="押してから編集し、終わったら「終わって記録」で1回ぶんを残します" Foreground="{StaticResource EsSub}" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                </DockPanel>
+                                <Border Background="#33402F" CornerRadius="8" Padding="12,6,6,6" Margin="0,12,0,0" Visibility="{Binding IsRunning, Converter={StaticResource EsB2V}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource EsPlaceButton}" Content="■ 終わって記録" Command="{Binding DataContext.StopCommand, ElementName=Root}" Margin="8,0,0,0"/>
+                                        <WrapPanel VerticalAlignment="Center">
+                                            <TextBlock Text="● 編集中" Foreground="{StaticResource EsDone}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding RunningText}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <TextBlock Text="{Binding RunningNote}" Foreground="{StaticResource EsSub}" FontSize="11.5" VerticalAlignment="Center"/>
+                                        </WrapPanel>
+                                    </DockPanel>
+                                </Border>
+                                <TextBlock Text="● 同時に開いている別の YMM4 で編集中です" Foreground="{StaticResource EsDone}" Margin="0,12,0,0" Visibility="{Binding IsRunningElsewhere, Converter={StaticResource EsB2V}}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PgPanel}">
+                            <StackPanel>
+                                <UniformGrid Columns="2" Margin="-2,0,-2,10" MaxWidth="320" HorizontalAlignment="Left">
+                                    <RadioButton Style="{StaticResource EsSubTab}" Margin="2,0" MinWidth="130" Content="工程" IsChecked="{Binding DataContext.View, ElementName=Root, Converter={StaticResource EsEq}, ConverterParameter=0}"/>
+                                    <RadioButton Style="{StaticResource EsSubTab}" Margin="2,0" MinWidth="130" Content="{Binding SessionLabel}" IsChecked="{Binding DataContext.View, ElementName=Root, Converter={StaticResource EsEq}, ConverterParameter=1}"/>
+                                </UniformGrid>
+                                <StackPanel Visibility="{Binding DataContext.ShowSessions, ElementName=Root, Converter={StaticResource EsB2V}}">
+                                    <UniformGrid>
+                                        <UniformGrid.Style>
+                                            <Style TargetType="UniformGrid">
+                                                <Setter Property="Columns" Value="4"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding IsNarrow, ElementName=Root}" Value="True"><Setter Property="Columns" Value="2"/></DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </UniformGrid.Style>
+                                        <StackPanel Margin="0,0,10,10" Background="Transparent" ToolTip="すべてのセッションの合計です">
+                                            <TextBlock Text="作業した時間" Style="{StaticResource PgLabel}"/>
+                                            <TextBlock Text="{Binding TotalWorkText}" Style="{StaticResource PgTileValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,10,10" Background="Transparent" ToolTip="すべてのセッションの合計です">
+                                            <TextBlock Text="進んだ動画の長さ" Style="{StaticResource PgLabel}"/>
+                                            <TextBlock Text="{Binding TotalVideoText}" Style="{StaticResource PgTileValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,10,10" Background="Transparent" ToolTip="これまでのセッションの平均です(作業の合計が10分を超えると出ます)">
+                                            <TextBlock Text="1時間で進む量" Style="{StaticResource PgLabel}"/>
+                                            <TextBlock Text="{Binding SpeedText}" Style="{StaticResource PgTileValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,10,10" Background="Transparent" ToolTip="これまでの速さで続けた時の、完了までの作業時間です">
+                                            <TextBlock Text="残りの作業のめやす" Style="{StaticResource PgLabel}"/>
+                                            <TextBlock Text="{Binding RemainText}" Style="{StaticResource PgTileValue}"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <Button Style="{StaticResource EsPlainButton}" Content="＋ セッションを追加" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding DataContext.OpenSessionFormCommand, ElementName=Root}"
+                                            ToolTip="計測しなかった編集を、あとから自分で入力します">
+                                        <Button.Visibility><Binding Path="DataContext.IsFormOpen" ElementName="Root" Converter="{StaticResource PgNot}"/></Button.Visibility>
+                                    </Button>
+                                    <Border Background="{StaticResource EsCard}" CornerRadius="8" Padding="12,10" Margin="0,0,0,8" BorderThickness="1" BorderBrush="{StaticResource EsAccent}"
+                                            DataContext="{Binding DataContext, ElementName=Root}" Visibility="{Binding IsFormOpen, Converter={StaticResource EsB2V}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FormTitle}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                            <WrapPanel>
+                                                <StackPanel Width="129" Margin="0,0,7,8">
+                                                    <TextBlock Text="日にち" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                                                    <TextBox Style="{StaticResource PgInput}" Text="{Binding FormDate, UpdateSourceTrigger=PropertyChanged}" KeyDown="Session_KeyDown" PreviewMouseLeftButtonDown="PercentBox_MouseDown" GotKeyboardFocus="PercentBox_GotFocus"/>
+                                                    <TextBlock Text="{Binding FormDateNote}" Style="{StaticResource PgLabel}" FontSize="10.5" Margin="1,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormDateNote}"/>
+                                                </StackPanel>
+                                                <StackPanel Width="129" Margin="0,0,7,8">
+                                                    <TextBlock Text="始めた時刻" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                                                    <TextBox Style="{StaticResource PgInput}" Text="{Binding FormStart, UpdateSourceTrigger=PropertyChanged}" KeyDown="Session_KeyDown" PreviewMouseLeftButtonDown="PercentBox_MouseDown" GotKeyboardFocus="PercentBox_GotFocus" Tag="例: 21:00"/>
+                                                    <TextBlock Text="{Binding FormStartNote}" Style="{StaticResource PgLabel}" FontSize="10.5" Margin="1,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormStartNote}"/>
+                                                </StackPanel>
+                                                <StackPanel Width="129" Margin="0,0,7,8">
+                                                    <TextBlock Text="作業した時間" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                                                    <TextBox Style="{StaticResource PgInput}" Text="{Binding FormWork, UpdateSourceTrigger=PropertyChanged}" KeyDown="Session_KeyDown" PreviewMouseLeftButtonDown="PercentBox_MouseDown" GotKeyboardFocus="PercentBox_GotFocus" Tag="例: 1時間30分"/>
+                                                    <TextBlock Text="{Binding FormWorkNote}" Style="{StaticResource PgLabel}" FontSize="10.5" Margin="1,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormWorkNote}"/>
+                                                </StackPanel>
+                                                <StackPanel Width="129" Margin="0,0,7,8">
+                                                    <TextBlock Text="進捗(全体)" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                                                    <DockPanel><StackPanel DockPanel.Dock="Left" Orientation="Horizontal"><TextBox Style="{StaticResource PgInput}" Text="{Binding FormFrom, UpdateSourceTrigger=PropertyChanged}" KeyDown="Session_KeyDown" PreviewMouseLeftButtonDown="PercentBox_MouseDown" GotKeyboardFocus="PercentBox_GotFocus" Width="40" HorizontalContentAlignment="Right"/><TextBlock Text="% →" Foreground="{StaticResource EsSub}" Margin="3,0" VerticalAlignment="Center"/><TextBox Style="{StaticResource PgInput}" Text="{Binding FormTo, UpdateSourceTrigger=PropertyChanged}" KeyDown="Session_KeyDown" PreviewMouseLeftButtonDown="PercentBox_MouseDown" GotKeyboardFocus="PercentBox_GotFocus" Width="40" HorizontalContentAlignment="Right"/><TextBlock Text="%" Foreground="{StaticResource EsSub}" Margin="3,0,0,0" VerticalAlignment="Center"/></StackPanel><Grid/></DockPanel>
+                                                    <TextBlock Text="{Binding FormProgressNote}" Style="{StaticResource PgLabel}" FontSize="10.5" Margin="1,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormProgressNote}"/>
+                                                </StackPanel>
+                                                <StackPanel Width="129" Margin="0,0,7,8">
+                                                    <TextBlock Text="進んだ時間(動画の長さ)" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                                                    <TextBox Style="{StaticResource PgInput}" Text="{Binding FormVideo, UpdateSourceTrigger=PropertyChanged}" KeyDown="Session_KeyDown" PreviewMouseLeftButtonDown="PercentBox_MouseDown" GotKeyboardFocus="PercentBox_GotFocus" Tag="例: 1:20"/>
+                                                    <TextBlock Text="{Binding FormVideoNote}" Style="{StaticResource PgLabel}" FontSize="10.5" Margin="1,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormVideoNote}"/>
+                                                </StackPanel>
+                                            </WrapPanel>
+                                            <TextBlock Text="やったこと・メモ" Style="{StaticResource PgLabel}" Margin="0,0,0,3"/>
+                                            <TextBox Style="{StaticResource PgInput}" Text="{Binding FormMemo, UpdateSourceTrigger=PropertyChanged}" Tag="例: オープニングのテロップと立ち絵" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="160"
+                                                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                                            <TextBlock Text="{Binding FormError}" Foreground="{StaticResource EsOver}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding HasFormError, Converter={StaticResource EsB2V}}"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                                <Button Style="{StaticResource EsPlaceButton}" Content="{Binding FormSaveText}" Command="{Binding SaveSessionCommand}"/>
+                                                <Button Style="{StaticResource EsPlainButton}" Content="やめる" Command="{Binding CancelSessionCommand}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="まだ記録がありません。「編集を始める」で計測するか、「セッションを追加」で入力してください。" Foreground="{StaticResource EsSub}" TextWrapping="Wrap" Margin="2,4,0,4"
+                                               Visibility="{Binding HasSessions, Converter={StaticResource PgNot}}"/>
+                                    <ItemsControl ItemsSource="{Binding Sessions}" ItemTemplate="{StaticResource PgSessionRow}"/>
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource PgStepRow}" Visibility="{Binding DataContext.ShowSteps, ElementName=Root, Converter={StaticResource EsB2V}}"/>
+                                <DockPanel Margin="0,3,0,0" Visibility="{Binding DataContext.ShowSteps, ElementName=Root, Converter={StaticResource EsB2V}}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource EsPlainButton}" Content="＋ 工程を追加" Margin="6,0,0,0"
+                                            Command="{Binding DataContext.AddStepCommand, ElementName=Root}"/>
+                                    <TextBox Style="{StaticResource PgBox}" Text="{Binding DataContext.NewStepName, ElementName=Root, UpdateSourceTrigger=PropertyChanged}" Tag="新しい工程の名前(Enter で追加)"
+                                             MaxLength="60" KeyDown="NewStep_KeyDown"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SidePanel">
+                        <Border Style="{StaticResource PgPanel}" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="公開予定日" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <DockPanel>
+                                    <ToggleButton x:Name="CalendarButton" DockPanel.Dock="Right" Margin="6,0,0,0" Width="34" Cursor="Hand" ToolTip="カレンダーから選ぶ">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border x:Name="B" Background="{StaticResource EsCard}" CornerRadius="5">
+                                                    <TextBlock Text="&#xE787;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{StaticResource EsText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource EsHover}"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <TextBox Style="{StaticResource PgBox}" Text="{Binding DueInput, UpdateSourceTrigger=LostFocus}" Tag="例: 12/25 ・ 3日後" KeyDown="Box_KeyDown"/>
+                                </DockPanel>
+                                <Popup x:Name="CalendarPopup" IsOpen="{Binding IsChecked, ElementName=CalendarButton}" PlacementTarget="{Binding ElementName=CalendarButton}"
+                                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                                    <Calendar x:Name="DueCalendar" SelectedDate="{Binding Due}" Foreground="#1B1C20" SelectedDatesChanged="Calendar_SelectedDatesChanged"/>
+                                </Popup>
+                                <TextBlock Text="{Binding DueDateText}" Style="{StaticResource PgDue}" FontSize="11.5" TextWrapping="Wrap" Margin="0,5,0,7"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource EsTagChip}" Content="−1日" Command="{Binding DataContext.DueShiftCommand, ElementName=Root}" CommandParameter="-1"/>
+                                    <Button Style="{StaticResource EsTagChip}" Content="＋1日" Command="{Binding DataContext.DueShiftCommand, ElementName=Root}" CommandParameter="1"/>
+                                    <Button Style="{StaticResource EsTagChip}" Content="＋1週間" Command="{Binding DataContext.DueShiftCommand, ElementName=Root}" CommandParameter="7"/>
+                                    <Button Style="{StaticResource EsTagChip}" Content="消す" Command="{Binding DataContext.DueClearCommand, ElementName=Root}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PgPanel}" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="進みぐあい(この14日)" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding RecentDays, Mode=OneWay}" Height="64">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid x:Name="Cell" Background="Transparent" ToolTip="{Binding ToolTipText}" ToolTipService.InitialShowDelay="150">
+                                                <local:ProgressMeter x:Name="Day" IsVertical="True" Radius="4" Fill="{StaticResource EsAccent}" Value="{Binding Value, Mode=OneWay}" Margin="1,0" MaxWidth="24"/>
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <Trigger SourceName="Cell" Property="IsMouseOver" Value="True"><Setter TargetName="Day" Property="Fill" Value="#A6E3FF"/></Trigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Height="1" Background="{StaticResource EsStroke}"/>
+                                <DockPanel Margin="0,3,0,0">
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource PgLabel}"><Run Text="今日 "/><Run Text="{Binding PercentText, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock Text="{Binding RecentDays[0].Date, StringFormat=M月d日, Mode=OneWay}" Style="{StaticResource PgLabel}"/>
+                                </DockPanel>
+                                <StackPanel Margin="0,12,0,0" Visibility="{Binding HasSessions, Converter={StaticResource EsB2V}}">
+                                    <TextBlock Text="作業した時間" Style="{StaticResource PgLabel}" Margin="0,0,0,4"/>
+                                    <ItemsControl ItemsSource="{Binding RecentDays, Mode=OneWay}" Height="40">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid x:Name="Cell" Background="Transparent" ToolTip="{Binding WorkToolTip}" ToolTipService.InitialShowDelay="150">
+                                                    <local:ProgressMeter x:Name="Day" IsVertical="True" Radius="4" Fill="{StaticResource EsAccent}" Value="{Binding WorkValue, Mode=OneWay}" Margin="1,0" MaxWidth="24"/>
+                                                </Grid>
+                                                <DataTemplate.Triggers>
+                                                    <Trigger SourceName="Cell" Property="IsMouseOver" Value="True"><Setter TargetName="Day" Property="Fill" Value="#A6E3FF"/></Trigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Height="1" Background="{StaticResource EsStroke}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PgPanel}" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="メモ" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <TextBox Style="{StaticResource PgBox}" Text="{Binding Memo, UpdateSourceTrigger=PropertyChanged}" Tag="直したい所・忘れたくない事など" MinHeight="84" MaxHeight="260"
+                                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PgPanel}">
+                            <StackPanel>
+                                <TextBlock Text="YMM4 プロジェクト" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding YmmProjectText}" Foreground="{StaticResource EsSub}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           ToolTip="ひもづけると、YMM4 でそのプロジェクトを開いてこのタブを見た時に、この動画が自動で選ばれます"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource EsTagChip}" Content="今のプロジェクトとひもづける" Command="{Binding DataContext.LinkCommand, ElementName=Root}"
+                                            Visibility="{Binding DataContext.CanLinkCurrent, ElementName=Root, Converter={StaticResource EsB2V}}"
+                                            ToolTip="YMM4 で開いているプロジェクトとひもづけます。次からは、そのプロジェクトを開いてこのタブを見ると、この動画が自動で選ばれます"/>
+                                    <Button Style="{StaticResource EsTagChip}" Content="ひもづけを外す" Command="{Binding DataContext.UnlinkCommand, ElementName=Root}"
+                                            Visibility="{Binding HasYmmProject, Converter={StaticResource EsB2V}}"/>
+                                </WrapPanel>
+                                <Border Height="1" Background="{StaticResource EsTrack}" Margin="0,8,0,10"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource EsPlainButton}" Content="同じ工程で新しく作る" Command="{Binding DataContext.DuplicateCommand, ElementName=Root}" Margin="0,0,6,6"/>
+                                    <Button Style="{StaticResource EsPlainButton}" Content="この動画を削除" Foreground="{StaticResource EsOver}" Command="{Binding DataContext.DeleteProjectCommand, ElementName=Root}" Margin="0,0,0,6"
+                                            ToolTip="一覧から消します(動画やプロジェクトのファイルは消えません。すぐなら元に戻せます)"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

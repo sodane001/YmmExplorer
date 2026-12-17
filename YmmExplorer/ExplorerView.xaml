@@ -2686,6 +2686,10 @@
         <local:TextBrowserView Grid.Row="1" DataContext="{Binding TextBrowser}"
                                Visibility="{Binding DataContext.ShowTextView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource B2V}}"/>
 
+        <!-- ===== 編集進度タブ ===== -->
+        <local:ProgressBoardView Grid.Row="1" DataContext="{Binding Progress}"
+                                 Visibility="{Binding DataContext.ShowProgressView, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource B2V}}"/>
+
         <!-- 前の「テキスト」タブ(自分で追加する方式)。v140 から使わない -->
         <Grid Grid.Row="1" Visibility="Collapsed">
             <Grid DataContext="{Binding TextLib}">
@@ -4870,6 +4874,8 @@
                                   Content="「〜を動かして」「〜を付けて」のような指示は、そのまま実行できる操作として出してもらう(先頭に ! を付けると、いつも指示として送ります)"/>
                         <CheckBox Style="{StaticResource Check}" IsChecked="{Binding AutoRunCommands}" Margin="20,0,0,8"
                                   Content="指示された操作は、OK を押さずにすぐ実行する(変更ログから元に戻せます)"/>
+                        <CheckBox Style="{StaticResource Check}" IsChecked="{Binding SelfReview}" Margin="40,0,0,8" IsEnabled="{Binding AutoRunCommands}"
+                                  Content="実行した後に仕上がりを点検し、プレビューを AI に見せて見直してもらう(はみ出し・重なり・読みにくさなどを直します。AI への送信が1〜2回増えます)"/>
                         <CheckBox Style="{StaticResource Check}" IsChecked="{Binding ShareLibrary}" Margin="0,0,0,4"
                                   Content="操作の提案の時に、素材データベース・テンプレート・プリセット・許可したフォルダーを AI に見せる(素材の配置を提案できる)"/>
                         <DockPanel Margin="0,0,0,4">
@@ -5754,6 +5760,38 @@
                             </ItemsControl>
                             <Button Style="{StaticResource FilledBtn}" Content="名前をすべて初期化" HorizontalAlignment="Left"
                                     Margin="0,6,0,0" Command="{Binding ResetTabNamesCommand}" CommandParameter="AiEdit"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="編集進度のタブ" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock Text="動画ごとに、台本・ボイス・編集などの工程の進度と、公開予定日を管理するタブです。内容は全ウィンドウ共通です。"
+                                       Foreground="{StaticResource Sub}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                            <ItemsControl ItemsSource="{Binding TabToggles[Progress]}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="30"/>
+                                                    <ColumnDefinition Width="100"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Style="{StaticResource Check}" Margin="0,8,0,0"
+                                                          ToolTip="チェックを外すと、このウィンドウのタブバーから隠します(ほかのウィンドウには影響しません。中身は消えません)"
+                                                          IsChecked="{Binding IsVisible}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DefaultName}" Foreground="{StaticResource Sub}"
+                                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <TextBox Grid.Column="2" Style="{StaticResource Field}"
+                                                         Tag="{Binding DefaultName}" MaxLength="20"
+                                                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Style="{StaticResource FilledBtn}" Content="名前をすべて初期化" HorizontalAlignment="Left"
+                                    Margin="0,6,0,0" Command="{Binding ResetTabNamesCommand}" CommandParameter="Progress"/>
                         </StackPanel>
                     </Border>
                         <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="18" Margin="0,0,0,14">

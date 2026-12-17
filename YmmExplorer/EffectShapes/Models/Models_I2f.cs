@@ -128,12 +128,12 @@ internal static partial class Models3D
             m.Lathe(0, 0, C, 135, 240, 100, 120, 76, 40, 70, 20, 0, 20);
             m.Lathe(0, 0, D, 0, 22, 100, 22, 104, 5, 100, -12, 0, -12);
             m.Ball(0, -115, 0, 110, C);
-            m.Ball(-35, -145, 85, 26, 38, 12, W);
+            m.Ball(-35, -145, 85, 26, 38, 12, m.A(W));
         });
         // ゲーム ダーツの的: 段になった丸い的と、飛んできて刺さる矢
         Icon(d, typeof(S979Parameter), (m, t, C, D) =>
         {
-            m.Disc(0, 0, -10, 285, 285, 30, K, .3f);
+            m.Disc(0, 0, -10, 285, 285, 30, m.A(K), .3f);
             for (int i = 5; i >= 1; i--) m.Disc(0, 0, (5 - i) * 3, 55 * i, 55 * i, 24, i % 2 == 1 ? C : D, .15f);
             m.Disc(0, 0, 16, 30, 30, 16, m.C(0xFFD23F), .4f);
             float k0 = MathF.Min(1f, Frac(t * .35f) * 5f), off = (1 - k0) * 500;
@@ -141,7 +141,7 @@ internal static partial class Models3D
             {
                 var dir = Vector3.Normalize(new Vector3(.55f, 0, .85f));
                 var tip = dir * off; var tail = tip + dir * 340;
-                m.Limb(tip.X, tip.Y, tip.Z + 22, tail.X, tail.Y, tail.Z + 22, 2, 9, K);
+                m.Limb(tip.X, tip.Y, tip.Z + 22, tail.X, tail.Y, tail.Z + 22, 2, 9, m.A(K));
                 var b = m.C(0x2F86C6); var f0 = tip + dir * 250;
                 m.Tri3D(f0 + new Vector3(0, 0, 22), tail + new Vector3(0, -36, 22), tail + new Vector3(0, 36, 22), b);
                 m.Tri3D(f0 + new Vector3(0, 0, 22), tail + new Vector3(-30, 0, 40), tail + new Vector3(30, 0, 4), b);
@@ -167,7 +167,7 @@ internal static partial class Models3D
             var br = m.C(0x8A5A32);
             m.Box(-105, 155, Z + 2, 110, 190, 8, br, .1f); m.Ball(-75, 160, Z + 8, 8, m.C(0xFFD23F));
             m.Box(115, 70, Z + 2, 130, 120, 6, glass, .1f);
-            m.Box(115, 70, Z + 6, 6, 120, 4, W, .5f); m.Box(115, 70, Z + 6, 130, 6, 4, W, .5f);
+            m.Box(115, 70, Z + 6, 6, 120, 4, m.A(W), .5f); m.Box(115, 70, Z + 6, 130, 6, 4, m.A(W), .5f);
         });
         // 建物 高層ビル: 高い箱、屋上の箱とアンテナ、前と横の窓(明かりがつく)
         Icon(d, typeof(S982Parameter), (m, t, C, D) =>
@@ -189,8 +189,8 @@ internal static partial class Models3D
             m.Box(0, -20, 10, 160, 300, 260, C, .03f);
             foreach (int s in Sides) m.Quad3D(new(0, -280, 145), new(s * 110, -170, 145), new(s * 110, -170, -125), new(0, -280, -125), D);
             m.Tri3D(new(-110, -170, 145), new(110, -170, 145), new(0, -280, 145), D);
-            m.Disc(0, -95, 142, 48, 48, 8, W, .4f); m.Torus(0, -95, 146, 48, 4, K);
-            m.Limb(0, -95, 148, 0, -125, 148, 3, 3, K); m.Limb(0, -95, 148, 24, -95, 148, 3, 3, K);
+            m.Disc(0, -95, 142, 48, 48, 8, m.A(W), .4f); m.Torus(0, -95, 146, 48, 4, m.A(K));
+            m.Limb(0, -95, 148, 0, -125, 148, 3, 3, m.A(K)); m.Limb(0, -95, 148, 24, -95, 148, 3, 3, m.A(K));
             m.Box(0, 185, 142, 88, 170, 6, m.C(0x8A5A32), .1f);
             for (int y = 0; y < 2; y++) for (int x = 0; x < 4; x++) { float xx = x < 2 ? -250 + x * 90 : 120 + (x - 2) * 90; m.Box(xx, 60 + y * 105, 122, 58, 62, 6, glass, .1f); }
         });
@@ -211,7 +211,7 @@ internal static partial class Models3D
                 float h = x == 0 ? 1.25f : 1f, top = -90 * h, bot = 290;
                 m.Cyl(x, (top + bot) / 2f, 0, 52, bot - top, C, .05f);
                 m.Lathe(x, 0, D, 0, -270 * h, 72, top, 72, top + 6, 0, top + 6);
-                m.Box(x, top + 70, 53, 24, 40, 4, K, .3f);
+                m.Box(x, top + 70, 53, 24, 40, 4, m.A(K), .3f);
             }
             m.Box(0, 190, -20, 560, 200, 120, C, .03f);
             for (int i = 0; i < 8; i++) m.Box(-245 + i * 70, 80, -20, 36, 36, 120, C, .05f);
@@ -249,7 +249,7 @@ internal static partial class Models3D
             m.Lathe(0, 0, C, 140, 300, 85, -85, 0, -85);
             m.Lathe(0, 0, D, 0, -205, 110, -85, 0, -85);
             m.Box(0, 240, 118, 60, 120, 8, m.C(0x6B4428), .4f);
-            m.Limb(0, -90, 60, 0, -90, 120, 20, 20, K);
+            m.Limb(0, -90, 60, 0, -90, 120, 20, 20, m.A(K));
             for (int i = 0; i < 4; i++) m.Turn(0, -90, t * .9f + i * 1.5708f, () =>
             {
                 m.Limb(0, -90, 120, 0, -350, 120, 5, 5, m.C(0x8A5A32));
@@ -283,19 +283,19 @@ internal static partial class Models3D
             m.Slab(0, 250, C, -195, 10, -110, -120, 105, -120, 205, 10);
             foreach (int s in Sides) { m.Slab(s * 126, 4, D, -145, 5, -85, -90, 0, -90, 0, 5); m.Slab(s * 126, 4, D, 25, 5, 25, -90, 95, -90, 160, 5); }
             m.Quad3D(new(110, -112, 110), new(195, 2, 118), new(195, 2, -118), new(110, -112, -110), D);
-            Wheels(m, -185, 150, 72, 135, K, m.C(0xC8D0D8));
-            Wheels(m, 185, 150, 72, 135, K, m.C(0xC8D0D8));
+            Wheels(m, -185, 150, 72, 135, m.A(K), m.C(0xC8D0D8));
+            Wheels(m, 185, 150, 72, 135, m.A(K), m.C(0xC8D0D8));
             foreach (int s in Sides) m.Ball(305, 55, s * 95, 14, 22, 26, m.C(0xFFE27A));
         });
         // 乗り物 バス: 長い箱の車体、白い帯、両側の窓、前の窓、タイヤ
         Icon(d, typeof(S992Parameter), (m, t, C, D) =>
         {
             m.Box(0, 20, 0, 680, 300, 260, C, .15f);
-            m.Box(0, 60, 0, 684, 20, 264, W, .1f);
+            m.Box(0, 60, 0, 684, 20, 264, m.A(W), .1f);
             for (int i = 0; i < 5; i++) SideWin(m, -255 + i * 102, -55, 78, 88, 131, D);
             m.Box(341, -40, 0, 6, 110, 210, D, .15f);
             m.Box(285, 10, 131, 80, 190, 6, D, .1f);
-            Wheels(m, -200, 170, 62, 125, K, m.C(0xC8D0D8)); Wheels(m, 190, 170, 62, 125, K, m.C(0xC8D0D8));
+            Wheels(m, -200, 170, 62, 125, m.A(K), m.C(0xC8D0D8)); Wheels(m, 190, 170, 62, 125, m.A(K), m.C(0xC8D0D8));
         });
         // 乗り物 トラック: 大きな荷台、運転席と窓、車台、6つのタイヤ
         Icon(d, typeof(S993Parameter), (m, t, C, D) =>
@@ -305,7 +305,7 @@ internal static partial class Models3D
             m.Slab(116, 4, glass, 215, -20, 305, -20, 330, 50, 215, 50); m.Slab(-116, 4, glass, 215, -20, 305, -20, 330, 50, 215, 50);
             m.Box(346, 0, 0, 6, 70, 180, glass, .2f);
             m.Box(30, 155, 0, 680, 30, 200, m.C(0x4A5568), .1f);
-            foreach (int x in new[] { -220, -90, 240 }) Wheels(m, x, 190, 54, 110, K, m.C(0xC8D0D8), 40);
+            foreach (int x in new[] { -220, -90, 240 }) Wheels(m, x, 190, 54, 110, m.A(K), m.C(0xC8D0D8), 40);
         });
         // 乗り物 電車: 角の丸い車体、帯、窓、屋根のパンタグラフ、車輪とレール
         Icon(d, typeof(S994Parameter), (m, t, C, D) =>
@@ -316,7 +316,7 @@ internal static partial class Models3D
             var g = m.C(0x4A5568);
             m.Tube([V3(-140, -160), V3(-60, -235), V3(40, -160)], 4, g);
             m.Box(-10, -238, 0, 180, 10, 60, g, .3f);
-            foreach (int x in new[] { -210, -110, 110, 210 }) foreach (int s in Sides) m.Disc(x, 170, s * 100, 36, 36, 20, K, .3f);
+            foreach (int x in new[] { -210, -110, 110, 210 }) foreach (int s in Sides) m.Disc(x, 170, s * 100, 36, 36, 20, m.A(K), .3f);
             foreach (int s in Sides) m.Box(0, 210, s * 100, 720, 16, 20, m.C(0x8A95A0), .1f);
         });
         // 乗り物 高速列車: とがった鼻先の車体、青い帯、運転席と窓、レール
@@ -357,7 +357,7 @@ internal static partial class Models3D
             m.Limb(-120, 5, 0, -345, -10, 0, 40, 16, C);
             m.Slab(0, 14, C, -350, -90, -300, -30, -345, -20);
             m.Turn(-345, -10, t * 22f, () => m.Limb(-345, -55, 18, -345, 35, 18, 5, 5, g));
-            m.Box(0, -155, 0, 24, 60, 24, K, .3f);
+            m.Box(0, -155, 0, 24, 60, 24, m.A(K), .3f);
             m.Yaw(0, -185, 0, t * 22f, () => { m.Limb(-310, -185, 0, 310, -185, 0, 6, 6, g); m.Limb(0, -185, -310, 0, -185, 310, 6, 6, g); });
             foreach (int s in Sides)
             {
@@ -390,9 +390,9 @@ internal static partial class Models3D
             m.Limb(-185, 110, 0, 5, 110, 0, 8, 8, C);
             m.Limb(125, -80, 0, 105, -150, 0, 7, 7, C);
             m.Limb(105, -158, -80, 105, -158, 80, 7, 7, g);
-            m.Box(-65, -115, 0, 100, 24, 50, K, .5f);
+            m.Box(-65, -115, 0, 100, 24, 50, m.A(K), .5f);
             m.Box(205, -120, 0, 120, 76, 100, D, .15f);
-            m.Turn(5, 110, t * 2f, () => { m.Limb(5, 60, 0, 5, 160, 0, 4, 4, g); m.Box(5, 60, 30, 40, 10, 30, K, .3f); m.Box(5, 160, -30, 40, 10, 30, K, .3f); });
+            m.Turn(5, 110, t * 2f, () => { m.Limb(5, 60, 0, 5, 160, 0, 4, 4, g); m.Box(5, 60, 30, 40, 10, 30, m.A(K), .3f); m.Box(5, 160, -30, 40, 10, 30, m.A(K), .3f); });
         });
         // 乗り物 気球: ふくらんだ球皮としまの布、ロープ、かご
         Icon(d, typeof(S1000Parameter), (m, t, C, D) =>
@@ -403,7 +403,7 @@ internal static partial class Models3D
             m.Lathe(0, 0, C, prof);
             var band = prof.Select(v => v with { X = v.X * 1.01f + (v.X > 0 ? 1 : 0) }).ToList();
             for (int k = 0; k < 4; k++) { float a = k * MathF.PI / 2f; m.Lathe(0, 0, D, band, a - .2f, a + .2f); }
-            foreach (int s in Sides) foreach (int s2 in Sides) m.Limb(s * 60, 190, s2 * 50, s * 48, 250, s2 * 45, 2.5f, 2.5f, K);
+            foreach (int s in Sides) foreach (int s2 in Sides) m.Limb(s * 60, 190, s2 * 50, s * 48, 250, s2 * 45, 2.5f, 2.5f, m.A(K));
             m.Box(0, 285, 0, 120, 84, 120, m.C(0x9A6A3C), .12f);
         });
     }

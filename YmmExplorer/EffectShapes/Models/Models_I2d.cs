@@ -141,7 +141,7 @@ internal static partial class Models3D
             m.Limb(95, 95, 0, 265, 265, 0, 26, 30, C);
             m.Torus(-55, -55, 0, 180, 26, C);
             m.Disc(-55, -55, 0, 172, 172, 26, m.C(D, .6f), .6f);
-            m.Tube(ArcPts3(-55, -55, 125, 3.5f, 4.8f, 14, 10), 8, W);
+            m.Tube(ArcPts3(-55, -55, 125, 3.5f, 4.8f, 14, 10), 8, m.A(W));
         });
         // ボタン ホーム: 角の丸いタイルに浮き出た家
         Icon(d, typeof(S929Parameter), (m, t, C, D) =>
@@ -211,7 +211,7 @@ internal static partial class Models3D
         Icon(d, typeof(S936Parameter), (m, t, C, D) =>
         {
             Puff(m, -30, 24, C, -295, -195, -95, -195, -45, -130, 295, -130, 295, 215, -295, 215);
-            m.Box(0, -40, -5, 500, 300, 8, W, .2f);
+            m.Box(0, -40, -5, 500, 300, 8, m.A(W), .2f);
             m.Pitch(0, 215, 0, -.3f, () => Puff(m, 20, 24, D, -295, -60, 295, -60, 265, 215, -265, 215));
         });
         // ボタン 書類: 薄い紙、折れた角、文字の線

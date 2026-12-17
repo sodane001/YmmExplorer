@@ -70,7 +70,7 @@ internal static partial class Models3D
             m.Box(0, m.H / 2 + 2, -1000, m.W * 4, 4, 2000, m.C(0x0A0218u), .01f);
             for (int i = -14; i <= 14; i++) m.Limb(i * gsp * .6f, m.H / 2, 200, i * gsp * 1.5f, m.H / 2, -2000, 3, 3, gc);
             for (int k = 0; k < 14; k++) { float z = 200 - k * gsp + off; m.Limb(-m.W * 2, m.H / 2, z, m.W * 2, m.H / 2, z, 3, 3, gc); }
-            if (p.Stars) Low(m, () => { for (int i = 0; i < 80; i++) m.Ball((R(p.Seed, i) - .5f) * m.W * 3, -m.H * (.2f + R(p.Seed, i, 1)), -1950, 3, W); }, 5);
+            if (p.Stars) Low(m, () => { for (int i = 0; i < 80; i++) m.Ball((R(p.Seed, i) - .5f) * m.W * 3, -m.H * (.2f + R(p.Seed, i, 1)), -1950, 3, m.A(W)); }, 5);
         });
         S<FishSchoolParameter>(d, (p, c, m) => // 魚の群れ: 青い水の中を群れで回る魚、ふわふわ上下するくらげ、光の筋と泡
         {
@@ -126,6 +126,25 @@ internal static partial class Models3D
             var bg = m.C(p.BgColor); var lc = m.C(p.LineColor, c.F(p.Opacity) / 100); float cs = MathF.Max(30, c.F(p.CellSize)) * 1.5f, lw = c.F(p.LineWidth) * 2, ox = Cyc(m.Now * c.F(p.ScrollX), cs), oy = Cyc(m.Now * c.F(p.ScrollY), cs);
             if (p.FillBg) m.Box(0, 0, -30, m.W * 1.1f, m.H * 1.1f, 20, bg, .01f);
             int nx = (int)(m.W / cs) + 3, ny = (int)(m.H / cs) + 3; float sh = p.Shimmer ? .7f + .3f * MathF.Sin(m.Now * 2) : 1;
+            if (p.Pattern == WagaraPattern.Seigaiha)
+            {
+                // 2Dと同じ並び(段は半径の半分ずつ、1段おきに横へ半径ぶんずらす)と重なり(下の段が上の段を隠す)。前は段の間があいて、波が重なっていなかった
+                float R = MathF.Max(30, c.F(p.CellSize)), tr = MathF.Max(1.2f, lw * .5f), bw2 = m.W * .55f, bh2 = m.H * .55f, cov = p.FillBg ? R - tr : 0;
+                float sx2 = Cyc(m.Now * c.F(p.ScrollX), 2 * R), sy2 = Cyc(m.Now * c.F(p.ScrollY), R); var wcol = m.C(lc, sh);
+                int rows = (int)MathF.Ceiling(bh2 * 2 / (R * .5f)) + 6, cols = (int)MathF.Ceiling(bw2 * 2 / (2 * R)) + 3;
+                m.MinU = 5; m.MinCap = 0;
+                Low(m, () =>
+                {
+                    for (int j = -4; j < rows; j++) for (int i = -2; i < cols; i++)
+                    {
+                        float x = -bw2 + i * 2 * R + ((j & 1) == 1 ? R : 0) + sx2, y = -bh2 + j * R * .5f + sy2;
+                        for (int k = 0; k < 4; k++) { float rr = R * (1 - k * .25f) - tr; if (rr > tr * 2) SeigaihaRing(m, x, y, R, cov, rr, -16, tr, wcol, bw2, bh2); }
+                    }
+                }, 6);
+                m.MinU = 10; m.MinCap = 4;
+                return;
+            }
+            m.MinU = 6; m.MinCap = 1;   // 細い線を画面いっぱいに並べるので軽い形にする(前は1コマ 137〜531 ms かかっていた)
             Low(m, () =>
             {
                 for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++)
@@ -142,6 +161,7 @@ internal static partial class Models3D
                     }
                 }
             }, 6);
+            m.MinU = 10; m.MinCap = 4;
         });
         S<HorrorParameter>(d, (p, c, m) => // ホラー: 暗い闇、尾を引いてただよう人魂、上から垂れる血のしずく、赤く脈打つにじみ
         {
@@ -164,13 +184,13 @@ internal static partial class Models3D
                 var face = m.C(0x2A1000u); m.Slab(z + r * .62f, 20, face, x - r * .45f, y - r * .15f, x - r * .2f, y - r * .15f, x - r * .32f, y - r * .4f); m.Slab(z + r * .62f, 20, face, x + r * .2f, y - r * .15f, x + r * .45f, y - r * .15f, x + r * .32f, y - r * .4f); m.Slab(z + r * .6f, 20, face, x - r * .5f, y + r * .15f, x + r * .5f, y + r * .15f, x + r * .3f, y + r * .4f, x - r * .3f, y + r * .4f);
                 m.Ball(x, y, z, r * 1.4f, m.C(0xFFA000u, .08f + .05f * MathF.Sin(m.Now * 8 + i)));
             }
-            for (int i = 0; i < Math.Min((int)c.F(p.GhostCount), 6); i++) { float x = (R(p.Seed, i) - .5f) * m.W * .8f + MathF.Sin(m.Now * .6f * sp + i) * 150, y = -m.H * .15f + MathF.Sin(m.Now * 1.4f * sp + i) * 50, z = -300 + R(p.Seed, i, 1) * 300, s = 90 * sc; var gc = m.C(p.GhostColor, .9f); m.Lathe(x, z, gc, 0, y - s, s * .7f, y - s * .6f, s * .8f, y + s * .3f, s * .95f, y + s); m.Ball(x - s * .25f, y - s * .45f, z + s * .6f, s * .12f, K); m.Ball(x + s * .25f, y - s * .45f, z + s * .6f, s * .12f, K); m.Ball(x, y - s * .15f, z + s * .7f, s * .1f, s * .15f, s * .08f, K); }
+            for (int i = 0; i < Math.Min((int)c.F(p.GhostCount), 6); i++) { float x = (R(p.Seed, i) - .5f) * m.W * .8f + MathF.Sin(m.Now * .6f * sp + i) * 150, y = -m.H * .15f + MathF.Sin(m.Now * 1.4f * sp + i) * 50, z = -300 + R(p.Seed, i, 1) * 300, s = 90 * sc; var gc = m.C(p.GhostColor, .9f); m.Lathe(x, z, gc, 0, y - s, s * .7f, y - s * .6f, s * .8f, y + s * .3f, s * .95f, y + s); m.Ball(x - s * .25f, y - s * .45f, z + s * .6f, s * .12f, m.A(K)); m.Ball(x + s * .25f, y - s * .45f, z + s * .6f, s * .12f, m.A(K)); m.Ball(x, y - s * .15f, z + s * .7f, s * .1f, s * .15f, s * .08f, m.A(K)); }
             for (int i = 0; i < Math.Min((int)c.F(p.BatCount), 30); i++) { float span = m.W * 1.6f, x = -span / 2 + Cyc(m.Now * 260 * sp * (.6f + .4f * R(p.Seed, i, 3)) + R(p.Seed, i, 2) * span, span), y = -m.H * .35f + (R(p.Seed, i, 4) - .5f) * 300 + MathF.Sin(m.Now * 3 + i) * 40, z = -700 + R(p.Seed, i, 5) * 700, s = 40 * sc, f = MathF.Sin(m.Now * 14 + i); m.Ball(x, y, z, s * .3f, s * .35f, s * .3f, m.C(p.BatColor)); foreach (int sd in Sides) m.Pitch(x, y, z, 0, () => m.Slab(z - 2, 4, m.C(p.BatColor), x + sd * s * .2f, y - s * .1f, x + sd * s * 1.3f, y - s * .5f * f - s * .2f, x + sd * s * 1.1f, y + s * .2f, x + sd * s * .7f, y + s * .05f, x + sd * s * .4f, y + s * .25f)); }
         });
         S<MoonPhaseParameter>(d, (p, c, m) => // 月の満ち欠け: 光の当たる向きが回って欠けていく月の球/太陽に月が重なる日食/赤い月食
         {
             var o = PctPos(m, c.F(p.PosX), c.F(p.PosY)); float r = c.F(p.Radius), k = p.Auto ? Frac(m.Now / MathF.Max(.5f, c.F(p.Cycle))) : c.F(p.Progress) / 100;
-            if (p.Stars) Low(m, () => { for (int i = 0; i < 80; i++) m.Ball((R(p.Seed, i) - .5f) * m.W * 1.8f, (R(p.Seed, i, 1) - .5f) * m.H * 1.8f, -1000, 3, W); }, 5);
+            if (p.Stars) Low(m, () => { for (int i = 0; i < 80; i++) m.Ball((R(p.Seed, i) - .5f) * m.W * 1.8f, (R(p.Seed, i, 1) - .5f) * m.H * 1.8f, -1000, 3, m.A(W)); }, 5);
             if (p.Mode == CelestialMode.SolarEclipse)
             {
                 m.Ball(o.X, o.Y, -300, r, m.C(p.SunColor)); m.Ball(o.X, o.Y, -320, r * 1.5f, m.C(p.SunColor, .3f * c.F(p.Glow) / 100)); m.Ball(o.X, o.Y, -340, r * 2.2f, m.C(p.SunColor, .1f * c.F(p.Glow) / 100));
@@ -241,7 +261,7 @@ internal static partial class Models3D
             {
                 case FrameKind.Polaroid: Around(w + 80, h + 260, 0, 70, 20); break;
                 case FrameKind.Film: Around(m.W * 1.2f, h + 200, 0, 0, 16); foreach (int s in Sides) for (int i = 0; i < 16; i++) m.Box(-m.W * .55f + i * m.W * 1.1f / 15 - Cyc(m.Now * c.F(p.FilmSpeed) * 4, m.W * 1.1f / 15), o.Y + s * (h / 2 + 50), 10, 40, 30, 4, m.C(0xEEEEEEu), .3f); break;
-                case FrameKind.Handheld: Around(w + 160, h + 700, 0, 260, 120); m.Box(o.X - w * .25f, o.Y + h / 2 + 260, 70, 140, 44, 30, K, .2f); m.Box(o.X - w * .25f, o.Y + h / 2 + 260, 70, 44, 140, 30, K, .2f); foreach (int s in new[] { 0, 1 }) m.Disc(o.X + w * .2f + s * 110, o.Y + h / 2 + 300 - s * 70, 70, 42, 42, 30, m.C(0xC2185Bu), .5f); break;
+                case FrameKind.Handheld: Around(w + 160, h + 700, 0, 260, 120); m.Box(o.X - w * .25f, o.Y + h / 2 + 260, 70, 140, 44, 30, m.A(K), .2f); m.Box(o.X - w * .25f, o.Y + h / 2 + 260, 70, 44, 140, 30, m.A(K), .2f); foreach (int s in new[] { 0, 1 }) m.Disc(o.X + w * .2f + s * 110, o.Y + h / 2 + 300 - s * 70, 70, 42, 42, 30, m.C(0xC2185Bu), .5f); break;
                 default: Around(w + 300, h + 260, 100, 0, 80); m.Box(o.X + 100, o.Y, -260, w + 200, h + 160, 400, m.C(Sculpt.Dark(bc, .8f), 1), .1f); for (int i = 0; i < 2; i++) m.Disc(o.X + w / 2 + 170, o.Y - 80 + i * 140, 50, 40, 40, 30, m.C(0x9E9E9Eu), .5f); if (c.F(p.Scanlines) > 0) for (int i = 0; i < 40; i++) m.Box(o.X, o.Y - h / 2 + i * h / 40, 2, w, 2, 2, m.C(0x000000u, c.F(p.Scanlines) / 100 * .4f)); break;
             }
         });
@@ -279,7 +299,7 @@ internal static partial class Models3D
             float ts = c.F(p.TextSize); var tc = m.C(p.TextColor); var ac = m.C(p.AccentColor);
             if (p.ShowLife) { var o = PctPos(m, c.F(p.LifeX), c.F(p.LifeY)); int mx = Math.Clamp((int)c.F(p.MaxLife), 1, 10), lf = (int)c.F(p.Life); float hs = c.F(p.HeartSize) * 1.3f; for (int i = 0; i < mx; i++) Heart3D(m, o.X + hs + i * hs * 2.2f, o.Y + hs * .2f, 0, hs, i < lf ? m.C(p.HeartColor) : m.C(0x455A64u)); }
             if (p.ShowScore) { var o = PctPos(m, c.F(p.ScoreX), c.F(p.ScoreY)); int sc = (int)(c.F(p.Score) + (p.AutoCount ? m.Now * 120 : 0)); string s = sc.ToString().PadLeft(Math.Clamp((int)c.F(p.ScoreDigits), 1, 12), '0'); float w = s.Length * ts * .7f + 40; m.Box(o.X - w / 2, o.Y + ts * .2f, -16, w, ts * 1.4f, 20, m.C(0x000000u, .5f), .3f); m.Text(s, ts * 1.3f, o.X - w / 2, o.Y + ts * .2f, 0, ts * .2f, tc); }
-            if (p.ShowCombo) { var o = PctPos(m, c.F(p.ComboX), c.F(p.ComboY)); int cb = (int)(c.F(p.Combo) + (p.AutoCount ? m.Now * 2 : 0)); float pop = 1 + .25f * MathF.Max(0, 1 - Frac(m.Now * .5f) * 5); m.Scale(o.X, o.Y, 0, pop, () => { m.Text(cb.ToString(), ts * 2.4f, o.X, o.Y, 0, ts * .4f, ac, 0, K, 6); m.Text("COMBO", ts * .9f, o.X, o.Y + ts * 1.5f, 0, ts * .15f, tc); }); }
+            if (p.ShowCombo) { var o = PctPos(m, c.F(p.ComboX), c.F(p.ComboY)); int cb = (int)(c.F(p.Combo) + (p.AutoCount ? m.Now * 2 : 0)); float pop = 1 + .25f * MathF.Max(0, 1 - Frac(m.Now * .5f) * 5); m.Scale(o.X, o.Y, 0, pop, () => { m.Text(cb.ToString(), ts * 2.4f, o.X, o.Y, 0, ts * .4f, ac, 0, m.A(K), 6); m.Text("COMBO", ts * .9f, o.X, o.Y + ts * 1.5f, 0, ts * .15f, tc); }); }
         });
         S<ShineParameter>(d, (p, c, m) => // シャイン: 範囲の板の上を、斜めの光の帯が奥から手前へ走り抜ける
         {
@@ -341,7 +361,7 @@ internal static partial class Models3D
                 {
                     float a = sp + i * MathF.Tau / n, x = o.X + MathF.Cos(a) * r, z = MathF.Sin(a) * r * .8f, y = o.Y + MathF.Sin(a) * r * .25f;
                     bool chick = p.Kind == DizzyKind.Chicks || (p.Kind == DizzyKind.Both && i % 2 == 1);
-                    if (chick) { m.Ball(x, y, z, s * .6f, m.C(0xFFE45Cu)); m.Ball(x + s * .15f, y - s * .55f, z, s * .4f, m.C(0xFFE45Cu)); m.Ball(x + s * .3f, y - s * .62f, z + s * .3f, s * .07f, K); m.Turn(x + s * .5f, y - s * .5f, -MathF.PI / 2, () => m.Lathe(x + s * .5f, z, m.C(0xFF9800u), s * .1f, y - s * .5f, 0, y - s * .3f)); }
+                    if (chick) { m.Ball(x, y, z, s * .6f, m.C(0xFFE45Cu)); m.Ball(x + s * .15f, y - s * .55f, z, s * .4f, m.C(0xFFE45Cu)); m.Ball(x + s * .3f, y - s * .62f, z + s * .3f, s * .07f, m.A(K)); m.Turn(x + s * .5f, y - s * .5f, -MathF.PI / 2, () => m.Lathe(x + s * .5f, z, m.C(0xFF9800u), s * .1f, y - s * .5f, 0, y - s * .3f)); }
                     else m.Yaw(x, y, z, m.Now * 4 + i, () => m.Slab(z - s * .15f, s * .3f, m.C(p.StarColor), StarPts(x, y, s * .8f, 5, .45f, 0)));
                 }
             });
@@ -349,7 +369,7 @@ internal static partial class Models3D
         S<MoneyRainParameter>(d, (p, c, m) => // お金が降る: 回りながら落ちる金貨と、ひらひら舞うお札
         {
             float sp = c.F(p.Speed) / 100, cs = c.F(p.CoinSize) * 1.4f, bs = c.F(p.BillSize) * 1.4f;
-            for (int i = 0; i < Math.Min((int)c.F(p.CoinCount), 60); i++) { float y = -m.H / 2 - 40 + Cyc(m.Now * 400 * sp * (.7f + .3f * R(p.Seed, i, 3)) + R(p.Seed, i, 1) * m.H * 1.2f, m.H * 1.2f), x = (R(p.Seed, i) - .5f) * m.W * 1.2f, z = -900 + R(p.Seed, i, 2) * 1100; Coin(m, x, y, z, cs, m.Now * 6 + i, m.C(p.CoinColor)); if (p.Sparkle && MathF.Sin(m.Now * 5 + i) > .9f) m.Slab(z + cs, 4, W, StarPts(x + cs * .5f, y - cs * .5f, cs * .6f, 4, .25f, 0)); }
+            for (int i = 0; i < Math.Min((int)c.F(p.CoinCount), 60); i++) { float y = -m.H / 2 - 40 + Cyc(m.Now * 400 * sp * (.7f + .3f * R(p.Seed, i, 3)) + R(p.Seed, i, 1) * m.H * 1.2f, m.H * 1.2f), x = (R(p.Seed, i) - .5f) * m.W * 1.2f, z = -900 + R(p.Seed, i, 2) * 1100; Coin(m, x, y, z, cs, m.Now * 6 + i, m.C(p.CoinColor)); if (p.Sparkle && MathF.Sin(m.Now * 5 + i) > .9f) m.Slab(z + cs, 4, m.A(W), StarPts(x + cs * .5f, y - cs * .5f, cs * .6f, 4, .25f, 0)); }
             for (int i = 0; i < Math.Min((int)c.F(p.BillCount), 30); i++) { float y = -m.H / 2 - 80 + Cyc(m.Now * 160 * sp * (.7f + .3f * R(p.Seed, i, 7)) + R(p.Seed, i, 5) * m.H * 1.2f, m.H * 1.2f), x = (R(p.Seed, i, 4) - .5f) * m.W * 1.2f + MathF.Sin(m.Now * 1.5f + i) * 80, z = -900 + R(p.Seed, i, 6) * 1100, sw = MathF.Sin(m.Now * 2 + i); m.Pitch(x, y, z, sw * .8f, () => m.Turn(x, y, sw * .5f + i, () => { m.Box(x, y, z, bs, bs * .45f, 2, m.C(p.BillColor), .02f); m.Disc(x, y, z + 1.5f, bs * .14f, bs * .14f, 1, m.C(Sculpt.Dark(m.C(p.BillColor), .7f), 1)); })); }
         });
         S<PixelArtParameter>(d, (p, c, m) => // ドット絵: 小さな立方体のブロックで組んだ、ハート・回るコイン・はじける爆発
@@ -359,7 +379,7 @@ internal static partial class Models3D
             {
                 for (int y = 0; y < rows.Length; y++) for (int x = 0; x < rows[y].Length; x++) { int ci = rows[y][x] - '0'; if (ci <= 0) continue; m.Box(ox + (x - rows[y].Length / 2f + .5f) * dt * sx, oy + (y - rows.Length / 2f + .5f) * dt, 0, dt * MathF.Max(.15f, MathF.Abs(sx)), dt, dt, pal[ci], .05f); }
             }
-            var hp = new[] { W, m.C(p.HeartColor), m.C(0xFFFFFFu), K }; var cp = new[] { W, m.C(p.CoinColor), m.C(0xFFF59Du), m.C(0xA0781Eu) };
+            var hp = new[] { m.A(W), m.C(p.HeartColor), m.C(0xFFFFFFu), m.A(K) }; var cp = new[] { m.A(W), m.C(p.CoinColor), m.C(0xFFF59Du), m.C(0xA0781Eu) };
             string[] heart = { "0110110", "1211111", "1111111", "1111111", "0111110", "0011100", "0001000" };
             string[] coin = { "0011100", "0122210", "1213121", "1213121", "1213121", "0122210", "0011100" };
             bool all = p.Kind == PixelKind.All; float gap = dt * 12;
@@ -396,7 +416,7 @@ internal static partial class Models3D
             m.Slab(-40, 40, m.C(p.LeftColor, op), -m.W / 2 - m.W * (1 - k), -m.H / 2, tl - m.W * (1 - k), -m.H / 2, -tl - m.W * (1 - k), m.H / 2, -m.W / 2 - m.W * (1 - k), m.H / 2);
             m.Slab(-40, 40, m.C(p.RightColor, op), tl + m.W * (1 - k), -m.H / 2, m.W / 2 + m.W * (1 - k), -m.H / 2, m.W / 2 + m.W * (1 - k), m.H / 2, -tl + m.W * (1 - k), m.H / 2);
             if (p.Stripes) for (int i = 0; i < 8; i++) { float y = -m.H / 2 + i * m.H / 8 + Cyc(m.Now * 300, m.H / 8); foreach (int s in Sides) m.Box(s * m.W * .3f, y, 4, m.W * .3f, 6, 4, m.C(0xFFFFFFu, .2f), .1f); }
-            if (k >= 1) { m.Tube(new List<Vector3> { V3(tl, -m.H / 2, 10), V3(30, -100, 10), V3(-30, 0, 10), V3(40, 120, 10), V3(-tl, m.H / 2, 10) }, 12, m.C(p.BoltColor)); float pop = 1 + .3f * MathF.Max(0, 1 - (m.Now - c.F(p.InTime)) * 4); m.Scale(0, 0, 0, pop, () => m.Text("VS", vs * 1.6f, 0, 0, 40, vs * .35f, m.C(p.BoltColor), 0, K, 8)); }
+            if (k >= 1) { m.Tube(new List<Vector3> { V3(tl, -m.H / 2, 10), V3(30, -100, 10), V3(-30, 0, 10), V3(40, 120, 10), V3(-tl, m.H / 2, 10) }, 12, m.C(p.BoltColor)); float pop = 1 + .3f * MathF.Max(0, 1 - (m.Now - c.F(p.InTime)) * 4); m.Scale(0, 0, 0, pop, () => m.Text("VS", vs * 1.6f, 0, 0, 40, vs * .35f, m.C(p.BoltColor), 0, m.A(K), 8)); }
         });
         S<TimelineParameter>(d, (p, c, m) => // 年表: 左から伸びる太い線の上に、順に立つ点の柱と年号の札
         {
@@ -424,7 +444,7 @@ internal static partial class Models3D
                     m.Tube(route, c.F(p.RouteWidth), m.C(p.RouteColor));
                     if (p.Traveler && f < 1) { var q = route[^1]; m.Ball(q.X, q.Y, 24, 18, m.C(0xFFFFFFu)); }
                 }
-                for (int i = 0; i < n; i++) { float k = Ease(Math.Clamp((prog - i + .2f) * 3, 0, 1)); if (k <= 0) continue; var q = pts[i]; m.Pitch(q.X, q.Y, 0, -MathF.PI / 2, () => { m.Lathe(q.X, 0, m.C(p.PinColor), 0, q.Y + 0, ps * .3f * k, q.Y + ps * .9f * k, ps * .55f * k, q.Y + ps * 1.6f * k, ps * .4f * k, q.Y + ps * 2.1f * k, 0, q.Y + ps * 2.3f * k); m.Ball(q.X, q.Y + ps * 1.6f * k, ps * .5f * k, ps * .2f * k, W); }); }
+                for (int i = 0; i < n; i++) { float k = Ease(Math.Clamp((prog - i + .2f) * 3, 0, 1)); if (k <= 0) continue; var q = pts[i]; m.Pitch(q.X, q.Y, 0, -MathF.PI / 2, () => { m.Lathe(q.X, 0, m.C(p.PinColor), 0, q.Y + 0, ps * .3f * k, q.Y + ps * .9f * k, ps * .55f * k, q.Y + ps * 1.6f * k, ps * .4f * k, q.Y + ps * 2.1f * k, 0, q.Y + ps * 2.3f * k); m.Ball(q.X, q.Y + ps * 1.6f * k, ps * .5f * k, ps * .2f * k, m.A(W)); }); }
             });
         });
         S<ChecklistParameter>(d, (p, c, m) => // チェックリスト: 並んだ厚い行の板と四角い箱、順にチェックの印が入る

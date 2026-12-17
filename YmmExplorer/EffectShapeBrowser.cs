@@ -99,11 +99,11 @@ public readonly record struct PvRecipe(PvScene Scene, PvSolid Solid, PvStyle Sty
 public static class EffectShapeCatalog
 {
     /// <summary>図形の絵やサムネイルの作り方を変えた時に上げると、次の起動で全部作り直す</summary>
-    const string Revision = "3";
+    const string Revision = "5";
     /// <summary>PV背景のサムネイルだけを作り直す時に上げる</summary>
     const string PvRevision = "1";
     /// <summary>3D版のサムネイルだけを作り直す時に上げる</summary>
-    const string Revision3D = "1";
+    const string Revision3D = "3";
     const string Prefix = "YMM4EffectShapes.";
     public const string PvShapeKey = "YMM4EffectShapes.PvStage3DPlugin";
 

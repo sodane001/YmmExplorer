@@ -8,18 +8,19 @@
     <AssemblyName>YmmExplorer.Bridge3D</AssemblyName>
     <RootNamespace>YmmExplorer.Bridge3D</RootNamespace>
     <YMM4DirPath Condition="'$(YMM4DirPath)' == ''">D:\ymm4\YukkuriMovieMaker_v4</YMM4DirPath>
+    <YMM4RefPath Condition="'$(YMM4RefPath)' == ''">$(YMM4DirPath)</YMM4RefPath>
     <YMM43DPath Condition="'$(YMM43DPath)' == ''">$(YMM4DirPath)\user\plugin\YMM4_3D\YMM43D.dll</YMM43DPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="YMM43D"><HintPath>$(YMM43DPath)</HintPath><Private>false</Private></Reference>
-    <Reference Include="YukkuriMovieMaker.Plugin"><HintPath>$(YMM4DirPath)\YukkuriMovieMaker.Plugin.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SharpGen.Runtime"><HintPath>$(YMM4DirPath)\SharpGen.Runtime.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SharpGen.Runtime.COM"><HintPath>$(YMM4DirPath)\SharpGen.Runtime.COM.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Vortice.Direct2D1"><HintPath>$(YMM4DirPath)\Vortice.Direct2D1.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Vortice.Direct3D11"><HintPath>$(YMM4DirPath)\Vortice.Direct3D11.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Vortice.DirectX"><HintPath>$(YMM4DirPath)\Vortice.DirectX.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Vortice.DXGI"><HintPath>$(YMM4DirPath)\Vortice.DXGI.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Vortice.Mathematics"><HintPath>$(YMM4DirPath)\Vortice.Mathematics.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="YukkuriMovieMaker.Plugin"><HintPath>$(YMM4RefPath)\YukkuriMovieMaker.Plugin.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SharpGen.Runtime"><HintPath>$(YMM4RefPath)\SharpGen.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SharpGen.Runtime.COM"><HintPath>$(YMM4RefPath)\SharpGen.Runtime.COM.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Vortice.Direct2D1"><HintPath>$(YMM4RefPath)\Vortice.Direct2D1.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Vortice.Direct3D11"><HintPath>$(YMM4RefPath)\Vortice.Direct3D11.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Vortice.DirectX"><HintPath>$(YMM4RefPath)\Vortice.DirectX.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Vortice.DXGI"><HintPath>$(YMM4RefPath)\Vortice.DXGI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Vortice.Mathematics"><HintPath>$(YMM4RefPath)\Vortice.Mathematics.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

@@ -67,7 +67,7 @@ internal static partial class Models3D
             float sp = m.Now * 1.2f;
             Vector3 Pos(float x) => new(MathF.Sin(x) * 400, MathF.Sin(x * 2) * 160, MathF.Cos(x) * 200);
             for (int i = p.Count; i >= 0; i--) { var q = Pos(sp - i * .05f); float f = i / (float)Math.Max(1, p.Count); m.Ball(q.X, q.Y, q.Z, 12 * (1 - f) + 2, Vector4.Lerp(m.C(p.Color2), m.C(p.Color1), f) with { W = (1 - f) * m.Al }); }
-            var h = Pos(sp); m.Ball(h.X, h.Y, h.Z, 40, m.C(p.Color1, .3f)); m.Ball(h.X, h.Y, h.Z, 16, W);
+            var h = Pos(sp); m.Ball(h.X, h.Y, h.Z, 40, m.C(p.Color1, .3f)); m.Ball(h.X, h.Y, h.Z, 16, m.A(W));
         });
         QS(d, typeof(GearWarpParameter), (p, m, t, v, v2) => // 歯車ワープ: 奥へ並んで回る、大きさの違う厚い歯車
         {
@@ -80,7 +80,7 @@ internal static partial class Models3D
         });
         QS(d, typeof(SpaceStationParameter), (p, m, t, v, v2) => // 宇宙ステーション: 星空、回転する輪の居住区と太陽電池板
         {
-            if (p.Background) { m.Box(0, 0, -1200, m.W * 3, m.H * 3, 10, m.C(0x03030D), .01f); int keep = m.Seg; m.Seg = 5; for (int i = 0; i < 80; i++) m.Ball((DrawKit.H(p.Seed, i) - .5f) * m.W * 2, (DrawKit.H(p.Seed, i, 1) - .5f) * m.H * 2, -1100, 3, W); m.Seg = keep; }
+            if (p.Background) { m.Box(0, 0, -1200, m.W * 3, m.H * 3, 10, m.C(0x03030D), .01f); int keep = m.Seg; m.Seg = 5; for (int i = 0; i < 80; i++) m.Ball((DrawKit.H(p.Seed, i) - .5f) * m.W * 2, (DrawKit.H(p.Seed, i, 1) - .5f) * m.H * 2, -1100, 3, m.A(W)); m.Seg = keep; }
             m.Pitch(0, 0, 0, -.5f, () => m.Turn(0, 0, m.Now * .2f, () =>
             {
                 m.Torus(0, 0, 0, 260, 30, m.C(p.Color2));
@@ -89,13 +89,20 @@ internal static partial class Models3D
             }));
             foreach (int s in Sides) { m.Limb(s * 60, 0, 0, s * 420, 0, 0, 6, 6, m.C(p.Color2)); m.Box(s * 420, 0, 0, 260, 120, 6, m.C(p.Color1), .05f); }
         });
-        QS(d, typeof(MeteorStrikeParameter), (p, m, t, v, v2) => // 隕石: 燃える岩が奥から手前に飛んでくる、炎の尾
+        QS(d, typeof(MeteorStrikeParameter), (p, m, t, v, v2) => // 隕石: 燃える岩が奥から手前に飛んでくる、炎の尾。当たると光が広がって消える(2Dと同じ長さ)
         {
-            float k = In(m, 0, 1.6f); var st = new Vector3(m.W * .6f, -m.H * .7f, -1500); var en = new Vector3(0, 0, 0); var q = Vector3.Lerp(st, en, k * k);
+            float k = Math.Clamp(t / 1.6f, 0, 1); var st = new Vector3(m.W * .6f, -m.H * .7f, -1500); var en = new Vector3(0, 0, 0); var q = Vector3.Lerp(st, en, k * k);
             var dir = Vector3.Normalize(st - en);
-            for (int i = 0; i < 12; i++) { var e = q + dir * (60 + i * 50); m.Ball(e.X, e.Y, e.Z, 70 - i * 4, Vector4.Lerp(m.C(p.Color2), m.C(p.Color1), i / 12f) with { W = (1 - i / 12f) * .8f * m.Al }); }
-            m.Ball(q.X, q.Y, q.Z, 80, m.C(0x5D4037));
-            if (k >= 1) { float f = MathF.Min(1, (m.Now - 1.6f) * 2); m.Ball(0, 0, 0, 300 * f, m.C(p.Color2, 1 - f)); }
+            if (k < 1)
+            {
+                for (int i = 0; i < 12; i++) { var e = q + dir * (60 + i * 50); m.Ball(e.X, e.Y, e.Z, 70 - i * 4, Vector4.Lerp(m.C(p.Color2), m.C(p.Color1), i / 12f) with { W = (1 - i / 12f) * .8f * m.Al }); }
+                m.Ball(q.X, q.Y, q.Z, 80, m.C(0x5D4037));
+                return;
+            }
+            float spd = m.Now > 1e-4f ? t / m.Now : 1, f = Math.Clamp((m.Now - 1.6f / MathF.Max(.1f, spd)) / 1.2f, 0, 1); if (f >= 1) return;
+            float g = 1 - (1 - f) * (1 - f);
+            m.Ball(0, 0, 0, 120 + 500 * g, m.C(p.Color1, (1 - f) * .7f));
+            m.Pitch(0, 0, 0, 1.2f, () => m.Torus(0, 0, 0, 100 + 800 * g, 12 * (1 - f) + 2, m.C(p.Color2, 1 - f)));
         });
         Q(d, typeof(RingedPlanetParameter), (p, m, t, v, v2) => // 環のある惑星: 球と、傾いた平たい環(値で傾き)
         {
@@ -118,7 +125,7 @@ internal static partial class Models3D
         {
             float R = 600;
             for (int i = 0; i < 18; i++) { float f = ((i / 18f + m.Now * .3f) % 1 + 1) % 1, rr = R * MathF.Pow(f, 2.2f), z = -1200 * (1 - f); m.Torus(0, 0, z, rr + 10, 4 + 8 * f, Vector4.Lerp(m.C(p.Color1), m.C(p.Color2), f) with { W = f * m.Al }); }
-            m.Ball(0, 0, -1200, 60, W);
+            m.Ball(0, 0, -1200, 60, m.A(W));
         });
         Q(d, typeof(AtomModelParameter), (p, m, t, v, v2) => // 原子モデル: 中心の原子核(玉の集まり)と、傾いた軌道を回る電子
         {
@@ -168,11 +175,13 @@ internal static partial class Models3D
             var cols = new[] { p.Color1, p.Color2, p.Color3 };
             for (int i = 0; i < 4; i++) { float ph = m.Now * .3f + i * 1.7f, x = MathF.Sin(ph) * m.W * .45f, y = MathF.Cos(ph * .7f) * m.H * .4f; m.Ball(x, y, -100 + i * 60, m.H * (.3f + .1f * MathF.Sin(ph * 2)), m.C(cols[i % 3], .25f)); }
         });
-        QS(d, typeof(IrisWipeParameter), (p, m, t, v, v2) => // アイリス: 丸い穴の開いた厚い黒い板(穴が開く・閉じる)
+        QS(d, typeof(IrisWipeParameter), (p, m, t, v, v2) => // アイリス: 丸い穴の開いた厚い板。図形の長さに合わせて穴が閉じる(バリエーション2は開く)。向き・中心・長さは2Dと同じ
         {
-            float k = In(m, 0, 2); if (p.Variant >= 2) k = 1 - k;
-            float R = MathF.Max(2, MathF.Sqrt(m.W * m.W + m.H * m.H) / 2 * k);
-            HoleMask(m, Ellipse(0, 0, R, R), m.C(p.Color1), 0, 40);
+            float pr = Math.Clamp(m.Now / m.Life, 0, 1), e = DrawKit.EaseOut(pr), k = p.Variant >= 2 ? e : 1 - e, half = MathF.Sqrt(m.W * m.W + m.H * m.H) / 2, R = half * 2 * k;
+            float cx = (v - .5f) * m.W, cy = (v2 - .5f) * m.H;
+            if (R < 1) { m.Box(0, 0, 0, m.W, m.H, 40, m.C(p.Color1), .01f); return; }
+            if (R > half + MathF.Sqrt(cx * cx + cy * cy) + 80) return;   // 穴が画面より大きい間は何も描かない(前は板の厚みだけが四すみに見えていた)
+            m.Move(cx, cy, 0, () => HoleMask(m, Ellipse(0, 0, R, R), m.C(p.Color1), 0, 40));
         });
         QS(d, typeof(PeepholeParameter), (p, m, t, v, v2) => // のぞき穴: 丸い穴の開いた厚い板と、穴のふちの金具
         {

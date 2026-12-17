@@ -70,7 +70,7 @@ internal static partial class Models3D
                 float x = -cw / 2 + 40 + cs * (i % cols + .5f), y = -ch / 2 + 130 + cs * (i / cols + .5f);
                 m.Disc(x, y, 9, 52, 52, 2, m.C(p.Color3, .25f));
                 float g = Math.Clamp(m.Now * 4 - i * .35f, 0, 1);
-                if (i < push && g > 0) m.Move(0, 0, 60 * (1 - g), () => { m.Disc(x, y, 14, 52, 52, 10, m.C(p.Color2), .4f); m.Text("済", 44, x, y, 22, 3, W); });
+                if (i < push && g > 0) m.Move(0, 0, 60 * (1 - g), () => { m.Disc(x, y, 14, 52, 52, 10, m.C(p.Color2), .4f); m.Text("済", 44, x, y, 22, 3, m.A(W)); });
             }
         });
         Q(d, typeof(TearTicketParameter), (p, m, t, v, v2) => // チケット: 本券と半券、ミシン目でちぎれて半券が傾いて落ちる
@@ -103,14 +103,14 @@ internal static partial class Models3D
             {
                 m.Disc(0, 0, 0, R, R, 90, m.C(p.Color1), .4f);
                 m.Disc(0, 0, 46, R * .82f, R * .82f, 6, m.C(p.Color2), .2f);
-                for (int i = 0; i < 12; i++) { float an = i * MathF.Tau / 12; m.Ball(MathF.Sin(an) * R * .7f, -MathF.Cos(an) * R * .7f, 52, 9, K); }
-                m.Limb(0, 0, 54, 0, -R * .55f, 54, 10, 8, K);
-                m.Limb(0, 0, 58, R * .4f, 0, 58, 8, 6, K);
-                foreach (int s in Sides) { m.Lathe(s * R * .72f, 0, m.C(p.Color3), R * .02f, -R * 1.25f, R * .3f, -R * 1.08f, R * .34f, -R * .9f); m.Limb(s * R * .6f, R * .8f, 0, s * R * .8f, R * 1.15f, 0, 16, 12, K); }
-                m.Limb(-R * .7f, -R * 1.28f, 0, R * .7f, -R * 1.28f, 0, 10, 10, K);
-                m.Ball(0, -R * 1.02f, 0, R * .08f, K);
+                for (int i = 0; i < 12; i++) { float an = i * MathF.Tau / 12; m.Ball(MathF.Sin(an) * R * .7f, -MathF.Cos(an) * R * .7f, 52, 9, m.A(K)); }
+                m.Limb(0, 0, 54, 0, -R * .55f, 54, 10, 8, m.A(K));
+                m.Limb(0, 0, 58, R * .4f, 0, 58, 8, 6, m.A(K));
+                foreach (int s in Sides) { m.Lathe(s * R * .72f, 0, m.C(p.Color3), R * .02f, -R * 1.25f, R * .3f, -R * 1.08f, R * .34f, -R * .9f); m.Limb(s * R * .6f, R * .8f, 0, s * R * .8f, R * 1.15f, 0, 16, 12, m.A(K)); }
+                m.Limb(-R * .7f, -R * 1.28f, 0, R * .7f, -R * 1.28f, 0, 10, 10, m.A(K));
+                m.Ball(0, -R * 1.02f, 0, R * .08f, m.A(K));
             }));
-            m.Text(Str(p), 60, 0, 320, 20, 5, W);
+            m.Text(Str(p), 60, 0, 320, 20, 5, m.A(W));
         });
         Q(d, typeof(OnAirMicParameter), (p, m, t, v, v2) => // マイクとON AIRランプ: 網の頭のスタンドマイクと、光る箱のランプ
         {
@@ -154,9 +154,9 @@ internal static partial class Models3D
         Q(d, typeof(InstantCameraParameter), (p, m, t, v, v2) => // インスタントカメラ: 箱の本体と大きなレンズ、下から写真が出てくる
         {
             float flash = 1 - Math.Clamp((m.Now - .35f) / .3f, 0, 1), o = Ease(Math.Clamp((m.Now - .55f) / .75f, 0, 1)), dev = Math.Clamp((m.Now - 1.2f) / 1.5f, 0, 1);
-            m.Box(0, 300 * o, -20, 420, 480, 8, W, .05f);
+            m.Box(0, 300 * o, -20, 420, 480, 8, m.A(W), .05f);
             m.Box(0, 280 * o - 30, -14, 360, 340, 4, Sculpt.Mix(m.C(0x333333), m.C(p.Color3), dev), .02f);
-            m.Text(Str(p), 40, 0, 300 * o + 190, -14, 3, K);
+            m.Text(Str(p), 40, 0, 300 * o + 190, -14, 3, m.A(K));
             m.Box(0, -60, 0, 640, 440, 200, m.C(p.Color1), .3f);
             m.Box(0, -230, 60, 640, 60, 100, m.C(p.Color2), .2f);
             m.Disc(0, -50, 120, 150, 150, 110, m.C(p.Color2), .4f); m.Disc(0, -50, 160, 115, 115, 30, m.C(0x222831), .3f);
@@ -204,7 +204,7 @@ internal static partial class Models3D
                 m.Box(0, 200, -30, 50, 500, 50, m.C(p.Color2), .1f);
                 m.Lathe(0, -30, m.C(p.Color2), 0, 470, 25, 450);
                 for (int i = 0; i < 3; i++) m.Box(0, -130 + i * 90, 0, 700, 84, 34, Sculpt.Mix(m.C(p.Color1), m.C(p.Color2), i * .15f), .15f);
-                foreach (int s in Sides) m.Ball(s * 300, -40, 20, 10, K);
+                foreach (int s in Sides) m.Ball(s * 300, -40, 20, 10, m.A(K));
                 m.Text(Str(p), 80, 0, -40, 20, 5, m.C(p.Color3), 640);
             }));
             m.Disc(0, 430, 0, 120, 30, 10, m.C(0x6D4C41, .6f));
@@ -236,8 +236,8 @@ internal static partial class Models3D
             {
                 float y = -h / 2 + 31 + rh * (i + .5f), k = Ease(Math.Clamp((m.Now - at - i * .25f) / .25f, 0, 1));
                 m.Text(r[i], 48, -170, y, 0, 3, m.C(p.Color3), 500);
-                if (i % 2 == 0) { m.Box(300, y, 0, 180, 80, 30, Sculpt.Mix(m.C(0x55606E), m.C(p.Color1), k), .5f); m.Ball(250 + 100 * k, y, 22, 34, W); }
-                else { m.Box(300, y, 0, 220, 12, 12, m.C(0x55606E), .5f); m.Box(190 + 110 * k, y, 0, 220 * k / 1, 12, 14, m.C(p.Color1), .5f); m.Ball(190 + 220 * k, y, 10, 26, W); }
+                if (i % 2 == 0) { m.Box(300, y, 0, 180, 80, 30, Sculpt.Mix(m.C(0x55606E), m.C(p.Color1), k), .5f); m.Ball(250 + 100 * k, y, 22, 34, m.A(W)); }
+                else { m.Box(300, y, 0, 220, 12, 12, m.C(0x55606E), .5f); m.Box(190 + 110 * k, y, 0, 220 * k / 1, 12, 14, m.C(p.Color1), .5f); m.Ball(190 + 220 * k, y, 10, 26, m.A(W)); }
             }
         });
     }

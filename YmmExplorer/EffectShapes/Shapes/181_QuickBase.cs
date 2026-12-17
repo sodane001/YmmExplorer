@@ -195,6 +195,7 @@ public abstract class QuickShapeParameter : EffectShapeParameterBase, IParamGuid
         var m = new Sculpt(n, o.X, o.Y, scene ? U0(c) : U(c), a, c.Width, c.Height);
         m.Font = string.IsNullOrWhiteSpace(Font) ? TextKit.DefaultFont : Font;
         m.Now = c.Time;
+        m.Life = MathF.Max(0.1f, (float)c.Length / MathF.Max(1, c.Fps));
         float pi = scene || !PopInForModel ? 1f : PopScale(c);
         float t = c.Time * Spd(c), v = Amt(c), v2 = Amt2(c);
         float rot = Gfx.Rad(c.F(Rotation));

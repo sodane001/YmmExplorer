@@ -27,7 +27,7 @@ internal static partial class Models3D
             m.Disc(-140, -240, 202, 18, 18, 10, D, .5f); m.Box(110, -240, 202, 150, 34, 6, m.C(0x39414D), .3f);
             m.Torus(0, 70, 205, 147, 15, m.C(0x8A95A0));
             m.Disc(0, 70, 190, 132, 132, 20, D with { W = D.W * .75f }, .3f);
-            m.Tube(ArcPts3(0, 70, 88, t * 4f, t * 4f + 3.6f, 202, 16), 6, W);
+            m.Tube(ArcPts3(0, 70, 88, t * 4f, t * 4f + 3.6f, 202, 16), 6, m.A(W));
         });
         // 電子レンジ: 箱、中の窓とあたたまる光、操作ボタン
         Icon(d, typeof(X1513Parameter), (m, t, C, D) =>
@@ -90,7 +90,7 @@ internal static partial class Models3D
             m.Turn(-30, -80, -MathF.PI / 2f, () => m.Lathe(-30, 0, C, 0, -210, 80, -200, 85, -100, 85, 150, 0, 150));
             m.Turn(225, -80, -MathF.PI / 2f, () => m.Lathe(225, 0, C, 70, -55, 90, 55, 0, 55));
             m.Box(-95, 120, 0, 92, 270, 80, D, .4f);
-            m.Box(-95, 40, 42, 40, 48, 8, W, .3f);
+            m.Box(-95, 40, 42, 40, 48, 8, m.A(W), .3f);
             for (int i = 0; i < 3; i++) { float k = Frac(t * 1.6f + i / 3f); m.Limb(300 + k * 40f, -130 + i * 50, 0, 350 + k * 40f, -130 + i * 50, 0, 4, 4, m.C(0xFFFFFF, 1f - k)); }
         });
         // アイロン: 金属の底板、本体、持ち手、立ちのぼる湯気
@@ -129,7 +129,7 @@ internal static partial class Models3D
             m.Box(0, -120, 0, 640, 50, 340, C, .06f);
             m.Box(-270, 75, 0, 50, 340, 320, D, .05f);
             m.Box(190, 40, 0, 250, 270, 320, D, .05f);
-            for (int i = 0; i < 3; i++) { m.Box(190, -40 + i * 84, 162, 220, 66, 10, C, .1f); m.Ball(190, -40 + i * 84, 172, 9, W); }
+            for (int i = 0; i < 3; i++) { m.Box(190, -40 + i * 84, 162, 220, 66, 10, C, .1f); m.Ball(190, -40 + i * 84, 172, 9, m.A(W)); }
         });
         // 椅子: 背もたれ、座面、4本の脚、背の支え
         Icon(d, typeof(X1524Parameter), (m, t, C, D) =>
@@ -194,8 +194,8 @@ internal static partial class Models3D
         {
             m.Box(0, -30, 0, 320, 600, 160, C, .1f);
             m.Disc(0, -170, 82, 120, 120, 10, D, .3f);
-            for (int i = 0; i < 12; i++) { float a0 = i * .5236f; m.Ball(MathF.Cos(a0) * 96, -170 + MathF.Sin(a0) * 96, 88, 6, K); }
-            m.Limb(0, -170, 92, 0, -240, 92, 4, 3, K); m.Limb(0, -170, 96, 50, -140, 96, 4, 3, K);
+            for (int i = 0; i < 12; i++) { float a0 = i * .5236f; m.Ball(MathF.Cos(a0) * 96, -170 + MathF.Sin(a0) * 96, 88, 6, m.A(K)); }
+            m.Limb(0, -170, 92, 0, -240, 92, 4, 3, m.A(K)); m.Limb(0, -170, 96, 50, -140, 96, 4, 3, m.A(K));
             m.Box(0, 130, 76, 190, 250, 10, m.C(0x4B3420), .1f);
             float q = MathF.Sin(t * 3f) * .4f;
             m.Turn(0, 10, q, () => { var g = m.C(0xE8C15A); m.Limb(0, 10, 86, 0, 190, 86, 4, 4, g); m.Disc(0, 200, 86, 34, 34, 12, g, .5f); });
@@ -209,7 +209,7 @@ internal static partial class Models3D
             m.Pitch(0, 235, 150, .5f, () =>
             {
                 m.Box(0, 235, 150, 560, 62, 20, m.C(0xB7BEC6), .2f);
-                for (int y = 0; y < 2; y++) for (int x = 0; x < 12; x++) m.Box(-235 + x * 43, 221 + y * 28, 162, 34, 20, 8, K, .3f);
+                for (int y = 0; y < 2; y++) for (int x = 0; x < 12; x++) m.Box(-235 + x * 43, 221 + y * 28, 162, 34, 20, 8, m.A(K), .3f);
             });
         });
         // ノートPC: 開いた画面と、手前に倒れたキーボード部分
@@ -229,8 +229,8 @@ internal static partial class Models3D
         {
             m.Box(0, 0, 0, 300, 600, 36, C, .3f);
             m.Box(0, 0, 19, 262, 516, 4, D, .08f);
-            m.Box(0, -276, 19, 70, 14, 4, K, .5f);
-            m.Box(0, 272, 19, 88, 8, 4, W, .5f);
+            m.Box(0, -276, 19, 70, 14, 4, m.A(K), .5f);
+            m.Box(0, 272, 19, 88, 8, 4, m.A(W), .5f);
             for (int i = 0; i < 3; i++) for (int j = 0; j < 4; j++) m.Box(-78 + i * 78, -180 + j * 78, 24, 56, 56, 8, m.C(0xFFFFFF, .55f), .3f);
         });
         // タブレット: 横長の薄い本体、画面、カード、検索の帯
@@ -238,7 +238,7 @@ internal static partial class Models3D
         {
             m.Box(0, 0, 0, 620, 440, 30, C, .15f);
             m.Box(0, 0, 16, 560, 380, 4, D, .04f);
-            m.Disc(295, 0, 16, 8, 8, 4, W, .5f);
+            m.Disc(295, 0, 16, 8, 8, 4, m.A(W), .5f);
             for (int i = 0; i < 3; i++) m.Box(-140 + i * 140, -40, 22, 104, 180, 8, m.C(0xFFFFFF, .5f), .2f);
             m.Box(0, 125, 22, 410, 32, 8, m.C(0xFFFFFF, .75f), .5f);
         });
@@ -286,17 +286,17 @@ internal static partial class Models3D
             m.Pitch(0, 40, 100, -MathF.PI / 2f, () =>
             {
                 m.Lathe(0, 100, m.C(0x8A95A0), 145, 40, 145, -20, 130, -40);
-                m.Lathe(0, 100, K, 108, -40, 108, -90, 0, -90);
+                m.Lathe(0, 100, m.A(K), 108, -40, 108, -90, 0, -90);
             });
             m.Disc(0, 40, 192, 72, 72, 8, D, .3f);
-            m.Ball(-25, 12, 198, 20, 20, 6, W);
+            m.Ball(-25, 12, 198, 20, 20, 6, m.A(W));
             m.Disc(250, -105, 102, 20, 20, 10, m.C(0xE5392F), .5f);
         });
         // 携帯ゲーム: 丸い本体、画面、十字キーと2つのボタン
         Icon(d, typeof(X1540Parameter), (m, t, C, D) =>
         {
             m.Box(0, 0, 0, 650, 330, 80, C, .45f);
-            m.Box(0, -5, 41, 330, 250, 6, K, .1f);
+            m.Box(0, -5, 41, 330, 250, 6, m.A(K), .1f);
             m.Box(0, -5, 45, 298, 218, 4, m.C(0x4FB8F2), .05f);
             m.Box(-245, 0, 46, 96, 30, 14, D, .3f); m.Box(-245, 0, 46, 30, 96, 14, D, .3f);
             m.Disc(225, -32, 44, 28, 28, 16, D, .5f); m.Disc(275, 28, 44, 28, 28, 16, D, .5f);
